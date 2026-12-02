@@ -2970,7 +2970,7 @@ begin
    declare
       package Box renames Megacorp.Syndicate;
       use type Box.Verdict;
-      Buf : Box.Bytes (1 .. 256) := (others => 0);
+      Buf : Box.Bytes (1 .. 2048) := (others => 0);
       Used : Natural := 3;
       Count : Natural := 0;
 
@@ -3008,30 +3008,74 @@ begin
 
       Found : Box.Report;
    begin
-      Add ("SYNDICAT/DATA/INTRO.EXE", 12);
-      Add ("SYNDICAT/DATA/madeup.dat", 4);
+      Add ("Syndicat/SYND.EXE", 40);
+      Add ("Syndicat/DATA/FONT.DAT", 8);
+      Add ("Syndicat/SYNDICAT/DATA/MAP01.DAT", 4);
+      Add ("Syndicat/DATADISK/DATA/MISS01.DAT", 4);
+      Add ("Syndicat/SB16/SYNDICAT/DATA/COL01.DAT", 4);
+      Add ("Syndicat/SB16/DATADISK/DATA/HBLK01.DAT", 4);
+      Add ("Syndicat/SYND/SAVE2/slot.bin", 3);
       Seal;
       Found := Box.Classify (Buf (1 .. Used - 1));
       Smoke_Check.Expect
-        (Found.Kind = Box.Base_1993
-         and then Found.Intro_Size = 12
-         and then Found.Files = 2,
-         "a 1993-style index is the base game");
+        (Found.Kind = Box.Plus
+         and then Found.Has_Base
+         and then Found.Has_Revolt
+         and then Found.Exe_Size = 40
+         and then Found.Files = 7,
+         "a Plus tree is base plus Datadisk");
       Reset;
-      Add ("data/intro.exe", 20);
-      Add ("datadisk/notes.txt", 8);
+      Add ("Syndicat/DATA/FONT.DAT", 8);
+      Add ("Syndicat/SB16/DATADISK/DATA/MISS01.DAT", 4);
+      Add ("Syndicat/SYND/SAVE2/slot.bin", 3);
       Seal;
       Found := Box.Classify (Buf (1 .. Used - 1));
       Smoke_Check.Expect
-        (Found.Kind = Box.Plus and then Found.Has_Disk,
-         "data plus datadisk is Syndicate Plus");
+        (Found.Kind = Box.Not_Syndicate,
+         "shell data and SB16 copies are not the game");
       Reset;
-      Add ("Game/SAVE2/slot.bin", 3);
+      Add ("SYNDICAT/DATA/MAP01.DAT", 9);
       Seal;
       Found := Box.Classify (Buf (1 .. Used - 1));
       Smoke_Check.Expect
-        (Found.Kind = Box.Revolt,
-         "save2 is American Revolt");
+        (Found.Kind = Box.Base_1993 and then Found.Has_Base,
+         "SYNDICAT/DATA without Datadisk is 1993 only");
+      Reset;
+      Add ("DATA/HPALETTE.DAT", 12);
+      Seal;
+      Found := Box.Classify (Buf (1 .. Used - 1));
+      Smoke_Check.Expect
+        (Found.Kind = Box.Base_1993,
+         "a bare DATA with HPALETTE is the base game");
+      Reset;
+      Add ("DATA/HSPR-0-D.DAT", 6);
+      Seal;
+      Found := Box.Classify (Buf (1 .. Used - 1));
+      Smoke_Check.Expect
+        (Found.Kind = Box.Base_1993,
+         "a bare DATA with an HSPR file is the base game");
+      Reset;
+      Add ("DATA/FONT.DAT", 8);
+      Seal;
+      Found := Box.Classify (Buf (1 .. Used - 1));
+      Smoke_Check.Expect
+        (Found.Kind = Box.Not_Syndicate,
+         "the small DATA folder is not the base game");
+      Reset;
+      Add ("DATADISK/DATA/COL01.DAT", 5);
+      Seal;
+      Found := Box.Classify (Buf (1 .. Used - 1));
+      Smoke_Check.Expect
+        (Found.Kind = Box.Revolt and then not Found.Has_Base,
+         "DATADISK/DATA is American Revolt");
+      Reset;
+      Add ("extra/SYNDICAT/DATA/a.dat", 1);
+      Add ("extra/DATADISK/DATA/b.dat", 1);
+      Seal;
+      Found := Box.Classify (Buf (1 .. Used - 1));
+      Smoke_Check.Expect
+        (Found.Kind = Box.Plus,
+         "one extra folder still finds Plus");
       Reset;
       Add ("readme.txt", 9);
       Seal;

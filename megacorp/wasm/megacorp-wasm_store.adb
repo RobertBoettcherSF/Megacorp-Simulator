@@ -1098,13 +1098,13 @@ package body Megacorp.Wasm_Store is
          when 1 =>
             return Synd_Report.Files;
          when 2 =>
-            return Synd_Report.Intro_Size;
+            return Synd_Report.Exe_Size;
          when 3 =>
-            return Boolean'Pos (Synd_Report.Has_Data);
+            return Boolean'Pos (Synd_Report.Has_Base);
          when 4 =>
-            return Boolean'Pos (Synd_Report.Has_Disk);
+            return Boolean'Pos (Synd_Report.Has_Revolt);
          when 5 =>
-            return Boolean'Pos (Synd_Report.Has_Save2);
+            return 0;
          when others =>
             return 0;
       end case;

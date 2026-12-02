@@ -494,19 +494,24 @@ Robert gave the go-ahead for an optional Syndicate Plus mode. These are the rule
 1. **The 2026-11-10 ban is lifted for owner-supplied files only.** A person who owns a copy may pick a zip of that install in the browser. The bytes stay in that browser. They are not uploaded and they are not committed.
 2. **The public link defaults to our own setting.** `web/index.html` with no zip is the Megacorp campaign: generated cities, our names, our art. Nothing on that path reads an original file.
 3. **The repository never contains original files.** No original bytes, screenshots, game text, or fixtures made from them. Tests use synthetic names and synthetic bytes only.
-4. **Section 2 is history.** The FreeSynd inventory must never be used as a loader or a format source. Detection names live in one table in `Megacorp.Syndicate`, taken from the public install layout on PCGamingWiki, and Robert will correct that table against a real copy.
+4. **Section 2 is history.** The FreeSynd inventory must never be used as a loader or a format source. Detection names live in one table in `Megacorp.Syndicate`. Robert corrected that table on 2 Dec 2026 from the names and folders of a real Syndicate Plus zip. No original bytes were copied.
 5. **Release rule.** Before a build that can read those files is described as having no tie to the original, three independent checks have to agree: the bot that wrote the change, Robert, and a separate bot that did not write it. Each check looks for original bytes, original text, screenshots, and fixtures made from them.
 
-**The marker table** (case-insensitive path components; one extra parent folder is ignored by the host):
+**The marker table**, corrected from a real Plus tree. The install root is `Syndicat/`. It holds `SYND.EXE`, `DOS4GW.EXE`, and `INSTALLA.EXE`, a small `DATA/` (shell files), `SYNDICAT/DATA/` (the base game, about 440 files), `DATADISK/DATA/` (American Revolt, about 445 files), `SB16/` (a Sound Blaster 16 copy of those trees, ignored), `SYND/SAVE`, `SYND/SAVE2`, and `DOCS/`. Names are matched without case. The root folder may be absent, or one folder deeper. `SB16/` never counts.
 
 | Marker | Match | Meaning |
 | --- | --- | --- |
-| `data` | any component | 1993 base tree. Also matches `SYNDICAT/DATA`. |
-| `datadisk` | any component | Expansion disk. With `data`, the verdict is Syndicate Plus. |
-| `save2` | any component | American Revolt saves (PCGamingWiki). |
-| `intro.exe` | final component | Install file named by PCGamingWiki. The size is recorded. The name alone is not a verdict. |
+| `syndicat` / `data` | those two components in a row | Base game, when this is the inner `SYNDICAT/DATA` (a second `syndicat` in front, or a file there that is not one of the shell names). |
+| `datadisk` / `data` | those two components in a row | American Revolt. |
+| `sb16` | any component | Ignore the rest of that path. |
+| `save`, `save2` | components under `synd` | Save folders. Not a verdict. |
+| `synd.exe`, `dos4gw.exe`, `installa.exe` | file name | Root programs. `synd.exe` size is recorded. Not a verdict alone. |
+| `font.dat`, `font.tab`, `language.dat`, `light.dat`, `main.dat`, `mains.dat`, `select.dat`, `soundc.dat`, `soundio.dat`, `soundof.dat`, `title.dat` | file name | The small `DATA/` shell set. Not the base game. |
+| `col01.dat`, `hblk01.dat`, `hpalette.dat`, `hspr-0-d.dat`, `hspr-0-d.tab`, `hspr-1-d.dat`, `hspr-1-d.tab`, and a name starting with `hspr` | file name | In a bare `DATA/` (not under `syndicat` or `datadisk`), these mean the base game. |
+| `hpal01.dat` .. `hpal05.dat`, `gsound-0.dat`, `gsound-0.tab`, `isnds-0.dat`, `isnds-0.tab`, `isnds-1.dat`, `isnds-1.tab` | file name | Present under `DATADISK/DATA` among others. Not a verdict alone. |
+| `miss` + digits + `.dat`, `game` + digits + `.dat`, `map` + digits + `.dat`, a name ending in `.ani` | file name | Mission, game, map, and animation names in the game trees. Not a verdict alone. |
 
-Verdicts, in order: `data` and `datadisk` is "Syndicate Plus found". `data` and `save2` without `datadisk`, or `datadisk` or `save2` without `data`, is "American Revolt present". `data` alone is "1993 only". Anything else is "Not a Syndicate zip".
+Verdicts: base and `DATADISK/DATA` is "Syndicate Plus found". Base without that disk is "1993 only". `DATADISK/DATA` without the base is "American Revolt present". Anything else is "Not a Syndicate zip".
 
 **RNC method 1.** The header is the public one: `RNC`, method byte 1, big-endian unpacked size, packed size, CRC-16 of the unpacked bytes, CRC-16 of the packed bytes, overlap size. The CRC is CRC-16/ARC (reflected polynomial `16#A001#`, initial 0); the check value of `123456789` is `16#BB3D#`. The wiki names CRC-16 and does not name the polynomial. Bits are 16-bit big-endian words, MSB first, and raw literal bytes sit in the same stream. Each block has three Huffman tables (5-bit count, then 4-bit lengths, at most 16 symbols) and a 16-bit pair count. A symbol of 0 or 1 is that value. A larger symbol `s` is `2^(s-1)` plus `s-1` extra bits. Copy distance is that value plus 1. Copy length is that value plus 2. The last pair of a block is literals only. No `RNC` signature means the file is already unpacked and is copied through. A bad method, a short header, a bad CRC, or an output that will not fit is refused without raising, because the wasm runtime cannot catch an exception.
 

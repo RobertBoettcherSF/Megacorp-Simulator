@@ -1812,7 +1812,7 @@ async function main() {
   }
   await loadFile(index.maps[select.selectedIndex].file);
   try {
-    const response = await fetch("megacorp.wasm?v=029");
+    const response = await fetch("megacorp.wasm?v=029c");
     if (!response.ok) {
       throw new Error(String(response.status));
     }

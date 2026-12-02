@@ -127,7 +127,7 @@ const MegacorpZip = (() => {
     const firsts = new Set(list.map((e) => e.name.split(/[/\\]/)[0]));
     const nested = list.some((e) => /[/\\]/.test(e.name));
     const only = firsts.size === 1 ? [...firsts][0] : "";
-    const keep = /^(data|datadisk|save|save2)$/i.test(only);
+    const keep = /^(data|datadisk|save|save2|sb16|syndicat)$/i.test(only);
     const top = only && nested && !keep ? only : "";
     for (const e of list) {
       let key = top ? e.name.slice(top.length + 1) : e.name;
@@ -138,13 +138,16 @@ const MegacorpZip = (() => {
   }
 
   function rank(key) {
-    if (key.includes("datadisk") || key.includes("save2")) {
+    if (key.includes("sb16/")) {
+      return 0;
+    }
+    if (key.includes("syndicat/data/") || key.includes("datadisk/data/")) {
+      return 3;
+    }
+    if (/(^|\/)data\/(hpalette|hblk01|col01|hspr)/.test(key)) {
       return 2;
     }
-    if (key.includes("data") || key.endsWith("intro.exe")) {
-      return 1;
-    }
-    return 0;
+    return 1;
   }
 
   function commitIndex(wasm, list) {
