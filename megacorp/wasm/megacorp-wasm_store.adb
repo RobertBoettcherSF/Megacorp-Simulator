@@ -16,6 +16,7 @@ with Megacorp.Save;
 with Megacorp.Save.Log;
 with Megacorp.Session;
 with Megacorp.Sound;
+with Megacorp.Syndicate;
 with Megacorp.Weapons;
 with Megacorp.World.Campaign;
 with Megacorp.World.Gen;
@@ -54,6 +55,10 @@ package body Megacorp.Wasm_Store is
    Extra_N : Natural := 0;
    Card : Menu.Card;
    World_Ready : Boolean := False;
+   Synd_Cap : constant := 65536;
+   Synd_Buf : array (0 .. Synd_Cap - 1) of Interfaces.Unsigned_8
+     := (others => 0);
+   Synd_Report : Syndicate.Report;
 
    procedure Fresh
      (Seed : Interfaces.Unsigned_32;
@@ -1053,4 +1058,55 @@ package body Megacorp.Wasm_Store is
    begin
       return Interfaces.Unsigned_32 (Sound_Used);
    end Sound_State_Size;
+
+   function Synd_Buffer return System.Address is
+   begin
+      return Synd_Buf'Address;
+   end Synd_Buffer;
+
+   function Synd_Capacity return Interfaces.Unsigned_32 is
+   begin
+      return Synd_Cap;
+   end Synd_Capacity;
+
+   function Synd_Commit
+     (Length : Interfaces.Unsigned_32) return Interfaces.Unsigned_32
+   is
+      use type Interfaces.Unsigned_32;
+      Last : Natural;
+      Item : Syndicate.Bytes (0 .. Synd_Cap - 1);
+   begin
+      if Length = 0
+        or else Length > Interfaces.Unsigned_32 (Synd_Cap)
+      then
+         Synd_Report := (others => <>);
+         return 0;
+      end if;
+      Last := Natural (Length);
+      for I in 0 .. Last - 1 loop
+         Item (I) := Syndicate.Byte (Synd_Buf (I));
+      end loop;
+      Synd_Report := Syndicate.Classify (Item (0 .. Last - 1));
+      return Syndicate.Verdict'Pos (Synd_Report.Kind);
+   end Synd_Commit;
+
+   function Synd_Field (Index : Interfaces.Unsigned_32) return Integer is
+   begin
+      case Index is
+         when 0 =>
+            return Syndicate.Verdict'Pos (Synd_Report.Kind);
+         when 1 =>
+            return Synd_Report.Files;
+         when 2 =>
+            return Synd_Report.Exe_Size;
+         when 3 =>
+            return Boolean'Pos (Synd_Report.Has_Base);
+         when 4 =>
+            return Boolean'Pos (Synd_Report.Has_Revolt);
+         when 5 =>
+            return 0;
+         when others =>
+            return 0;
+      end case;
+   end Synd_Field;
 end Megacorp.Wasm_Store;

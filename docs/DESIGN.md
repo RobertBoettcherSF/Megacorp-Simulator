@@ -2,6 +2,10 @@
 
 ## Changelog
 
+### 2026-12-02 — version 0.29.0, Syndicate Plus mode, steps 1–4
+
+Robert lifted the 2026-11-10 ban on original Syndicate data for owner-supplied files only. The public page still starts on our own setting, with no files. A title-screen control reads a zip the owner picks. Ada names the install from the path index. An RNC method-1 unpacker is in the core, tested on synthetic streams. The repository still contains none of the original bytes.
+
 ### 2026-11-11 — version 0.28.0, item 28
 
 The purse is tuned so a moderate seed 42 game stays solvent, and the chosen numbers are in "Balance" below. A first visit shows five short tips. Buttons share one size, phone type is larger, and controls have titles. The page says it is loading until the module answers, and a failed module leaves the exported maps with a message. A save that is missing or not a Megacorp file stays on the title and offers New game. The city view no longer redraws the strategic map on every frame. The root README, this log's morning-review index, and `CHANGELOG.md` close the night.
@@ -483,17 +487,45 @@ Each line is the call made that night. The paragraphs above are the reasoning. W
 - **28 Page.** Five tips in localStorage. One button size, titles on the controls, larger type under 720 px. A loading line, a module-failure message, and a corrupt-save message that offers New game.
 - **28 Frame.** The mission paints the camera's tiles only. Measured medians were 3.0 ms on desktop WebKit and 3.0 ms on iPhone 13 WebKit.
 
+### 2026-12-02 — Robert's decision: owner-supplied Syndicate files
+
+Robert gave the go-ahead for an optional Syndicate Plus mode. These are the rules for that mode.
+
+1. **The 2026-11-10 ban is lifted for owner-supplied files only.** A person who owns a copy may pick a zip of that install in the browser. The bytes stay in that browser. They are not uploaded and they are not committed.
+2. **The public link defaults to our own setting.** `web/index.html` with no zip is the Megacorp campaign: generated cities, our names, our art. Nothing on that path reads an original file.
+3. **The repository never contains original files.** No original bytes, screenshots, game text, or fixtures made from them. Tests use synthetic names and synthetic bytes only.
+4. **Section 2 is history.** The FreeSynd inventory must never be used as a loader or a format source. Detection names live in one table in `Megacorp.Syndicate`. Robert corrected that table on 2 Dec 2026 from the names and folders of a real Syndicate Plus zip. No original bytes were copied.
+5. **Release rule.** Before a build that can read those files is described as having no tie to the original, three independent checks have to agree: the bot that wrote the change, Robert, and a separate bot that did not write it. Each check looks for original bytes, original text, screenshots, and fixtures made from them.
+
+**The marker table**, corrected from a real Plus tree. The install root is `Syndicat/`. It holds `SYND.EXE`, `DOS4GW.EXE`, and `INSTALLA.EXE`, a small `DATA/` (shell files), `SYNDICAT/DATA/` (the base game, about 440 files), `DATADISK/DATA/` (American Revolt, about 445 files), `SB16/` (a Sound Blaster 16 copy of those trees, ignored), `SYND/SAVE`, `SYND/SAVE2`, and `DOCS/`. Names are matched without case. The root folder may be absent, or one folder deeper. `SB16/` never counts.
+
+| Marker | Match | Meaning |
+| --- | --- | --- |
+| `syndicat` / `data` | those two components in a row | Base game, when this is the inner `SYNDICAT/DATA` (a second `syndicat` in front, or a file there that is not one of the shell names). |
+| `datadisk` / `data` | those two components in a row | American Revolt. |
+| `sb16` | any component | Ignore the rest of that path. |
+| `save`, `save2` | components under `synd` | Save folders. Not a verdict. |
+| `synd.exe`, `dos4gw.exe`, `installa.exe` | file name | Root programs. `synd.exe` size is recorded. Not a verdict alone. |
+| `font.dat`, `font.tab`, `language.dat`, `light.dat`, `main.dat`, `mains.dat`, `select.dat`, `soundc.dat`, `soundio.dat`, `soundof.dat`, `title.dat` | file name | The small `DATA/` shell set. Not the base game. |
+| `col01.dat`, `hblk01.dat`, `hpalette.dat`, `hspr-0-d.dat`, `hspr-0-d.tab`, `hspr-1-d.dat`, `hspr-1-d.tab`, and a name starting with `hspr` | file name | In a bare `DATA/` (not under `syndicat` or `datadisk`), these mean the base game. |
+| `hpal01.dat` .. `hpal05.dat`, `gsound-0.dat`, `gsound-0.tab`, `isnds-0.dat`, `isnds-0.tab`, `isnds-1.dat`, `isnds-1.tab` | file name | Present under `DATADISK/DATA` among others. Not a verdict alone. |
+| `miss` + digits + `.dat`, `game` + digits + `.dat`, `map` + digits + `.dat`, a name ending in `.ani` | file name | Mission, game, map, and animation names in the game trees. Not a verdict alone. |
+
+Verdicts: base and `DATADISK/DATA` is "Syndicate Plus found". Base without that disk is "1993 only". `DATADISK/DATA` without the base is "American Revolt present". Anything else is "Not a Syndicate zip".
+
+**RNC method 1.** The header is the public one: `RNC`, method byte 1, big-endian unpacked size, packed size, CRC-16 of the unpacked bytes, CRC-16 of the packed bytes, overlap size. The CRC is CRC-16/ARC (reflected polynomial `16#A001#`, initial 0); the check value of `123456789` is `16#BB3D#`. The wiki names CRC-16 and does not name the polynomial. Bits are 16-bit big-endian words, MSB first, and raw literal bytes sit in the same stream. Each block has three Huffman tables (5-bit count, then 4-bit lengths, at most 16 symbols) and a 16-bit pair count. A symbol of 0 or 1 is that value. A larger symbol `s` is `2^(s-1)` plus `s-1` extra bits. Copy distance is that value plus 1. Copy length is that value plus 2. The last pair of a block is literals only. No `RNC` signature means the file is already unpacked and is copied through. A bad method, a short header, a bad CRC, or an output that will not fit is refused without raising, because the wasm runtime cannot catch an exception.
+
 ### 2026-11-10 — Robert's decisions (override anything later in this document that conflicts)
 
 1. **Language and route.** All logic, and as much of the rest as possible, in plain Ada. JavaScript is only a thin browser layer (canvas, audio, input, storage). The Ada core is built natively first with GNAT 12.3 and gprbuild, and later compiled to WebAssembly (GNAT-LLVM / AdaWebPack). A WebSocket server is the fallback.
-2. **Own setting and own IP.** Distinct Megacorp names and own placeholder art. No original Syndicate data, ever. Dropped old item 5 (CRC/RNC loaders for original data) and old item 29 (classic original maps). `Megacorp.Assets.Syndicate` is not part of the package map.
+2. **Own setting and own IP.** Distinct Megacorp names and own placeholder art. As decided on 2026-11-10: no original Syndicate data, ever. Dropped old item 5 (CRC/RNC loaders for original data) and old item 29 (classic original maps). `Megacorp.Assets.Syndicate` is not part of the package map. **Lifted on 2026-12-02 for owner-supplied files only.** The public link still defaults to our own setting. The repository never contains those files. See the decision of that date.
 3. **Contracts, not SPARK.** `Pre` / `Post`, `Type_Invariant`, and `Assert`, compiled with `-gnata`, from the first commit. No SPARK for now.
 4. **Scale is a generator parameter.** Default 4 megacorporations, about 40 world regions, city maps about 128×128 tiles. The 0.1.0 skeleton accepts corporations 1..16, regions 1..512, and a city-map edge 1..1024, with those defaults.
 5. **Persistence.** Scenario worlds are locked once generated. In free play and auto-play, unvisited regions may be re-rolled; visited regions stay as left.
 
 Items below are renumbered **1–28** after those two drops. "Own IP" here is the setting and the art (old question 7), not a choice of software licence. The licence tag (old question 12) is still open; the 0.1.0 skeleton uses GPL-2-or-later headers, matching FreeSynd's file headers and item 1, until that choice is closed.
 
-**Status:** agreed design, updated 11 November 2026. Items 1–11 and 13–28 (version 0.28.0) are implemented under `megacorp/`. Item 12 is skipped, so there is no 0.12.0. The browser check page is `web/`. The code we wrote is MIT. The WebAssembly runtime linked into `web/megacorp.wasm` is GPL-3.0 with the GCC Runtime Library Exception 3.1. Why that does not make this project GPL is logged under "Runtime licence" above and in the root `NOTICE` file. Open questions for the morning are at the end of this document.  
+**Status:** agreed design, updated 2 December 2026. Items 1–11 and 13–28 (through version 0.28.0) are implemented under `megacorp/`. Version 0.29.0 adds the optional owner-supplied zip (steps 1–4). Item 12 is skipped, so there is no 0.12.0. The browser check page is `web/`. The code we wrote is MIT. The WebAssembly runtime linked into `web/megacorp.wasm` is GPL-3.0 with the GCC Runtime Library Exception 3.1. Why that does not make this project GPL is logged under "Runtime licence" above and in the root `NOTICE` file. Open questions for the morning are at the end of this document.  
 **Date:** 10 November 2026, Europe/Berlin  
 **Source repo:** https://github.com/RobertBoettcherSF/Megacorp-Simulator (branch `master`)  
 **Last upstream FreeSynd work:** 19 February 2015, 07:44 Europe/Berlin (`Rework action for police : finished.`, author benblan)  
@@ -511,13 +543,15 @@ Base the port on `freesynd/branches/rework-actions` (53,488 C/C++ lines in 186 f
 
 Build a **headless, deterministic Ada simulation core** first, tested with GNAT 12.3 + gprbuild. As much of the program as possible stays plain Ada. JavaScript is only the thin browser layer: canvas, audio, input, and storage. Drive that layer by compiling the same core to WebAssembly (GNAT-LLVM + AdaWebPack, state as of mid-2026). Fallback: the same core as a local native WebSocket server. Contracts (`Pre` / `Post`, `Type_Invariant`, `Assert`, `-gnata`) are on from the first commit. SPARK is not in the plan for now.
 
-The world is **not** a playback of FreeSynd’s fixed `MAPxx.DAT` / `GAMExx.DAT` files, and those files are not a feature. Ada generates regions, cities, mission blocks, peds, and corporations from a master seed. Defaults, all overridable generator parameters: **4** megacorporations, **about 40** regions, city maps **about 128×128** tiles. Persistence stores that seed plus a versioned snapshot (and a short delta since the last snapshot) of everything that changed. Scenario worlds are locked once generated. In free play and auto-play, unvisited regions may be re-rolled; visited regions stay as left. In the browser, saves live in OPFS (IndexedDB as fallback). Art is an own placeholder pack. Original Syndicate data is not loaded, not shipped, and not optional.
+The world is **not** a playback of fixed original map files. Ada generates regions, cities, mission blocks, peds, and corporations from a master seed. Defaults, all overridable generator parameters: **4** megacorporations, **about 40** regions, city maps **about 128×128** tiles. Persistence stores that seed plus a versioned snapshot (and a short delta since the last snapshot) of everything that changed. Scenario worlds are locked once generated. In free play and auto-play, unvisited regions may be re-rolled; visited regions stay as left. In the browser, saves live in OPFS (IndexedDB as fallback). Art is an own placeholder pack. From 2026-12-02 an owner may point the page at their own install zip. That zip is never committed. The public page does not need it.
 
 FreeSynd’s transferable core is the **simulation vocabulary**: isometric tile maps, walkability and pathfinding, peds and action queues, behaviour components, weapons/shots, vehicles, mission objectives, research, and the between-mission economy. Map *content* is generated; combat and AI still run on the same kinds of objects. Names, story, and art are Megacorp’s, not Syndicate’s.
 
 ---
 
 ## 2. Inventory of the imported tree
+
+**History only. Do not use this section as a loader or a format source.** It records a tree that was deleted in 0.8.0. File names, record layouts, checksum lists, and line counts below are not an interface. The 0.29.0 zip detection uses the marker table in `Megacorp.Syndicate`, which was written from the public install layout (PCGamingWiki), not from this inventory. RNC method 1 was written from the MultimediaWiki page and Rob Northen's PROPACK description, not from anything in this section.
 
 ### 2.1 Top-level folders
 
@@ -889,6 +923,7 @@ Each item is meant to be buildable and testable on its own. “Depends on” lis
 26. **Menus and briefing.** Done in 0.26.0. Title, new game (scenario or free play), Continue, settings, and credits. A briefing precedes the mission and a debrief follows it. Pause can resume, save, or quit to the title. Scenario worlds stay locked across a reload. Free play re-rolls only an unvisited region. Depends on: 24, 25. Try: open `web/index.html`, start Harbour, open a briefing, finish or wait out the mission, read the debrief, and quit to the title. Continue restores the save. Size: medium.
 27. **Sound and music.** Done in 0.27.0. Ada emits event codes for gunfire, hits, deaths, sparse footsteps, clicks, win and loss, a police alarm, and border-fight blips. The page synthesizes them, plus a generated loop for the title, the map, and the city. Master, effects, and music volumes persist. Depends on: 22, 26. Try: open `web/index.html`, tap once, start a mission, and hear the placeholders. Hide the tab and the sound stops. Size: small-medium.
 28. **Variety and polish.** Done in 0.28.0. The purse was tuned (opening 2400, upkeep 10, win 1200, purse income ×4). A first visit shows five tips. A corrupt save and a failed module each leave a message instead of a blank page. The city view at 4× stays under a frame on desktop WebKit and on an iPhone 13 profile. Depends on: 23–27. Try: open `web/index.html`, read the tips, play Harbour through a debrief, save, and continue. Size: small.
+29. **Optional Syndicate Plus mode, steps 1–4.** Done in 0.29.0. The public page stays on our own setting. Pick Syndicate zip reads a central directory, Ada classifies the names, and Forget drops the cached Blob. RNC method 1 unpacks synthetic streams and refuses a bad CRC. Depends on: 20, 21. Try: open `web/index.html` and leave the zip alone, then pick a zip of an install you own. Size: medium.
 
 ---
 

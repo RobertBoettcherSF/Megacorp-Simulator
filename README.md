@@ -1,7 +1,7 @@
 # Megacorp Simulator
 
 A campaign of generated cities, written in Ada 2012. The browser page
-draws what the Ada module computes. Version 0.28.0.
+draws what the Ada module computes. Version 0.29.0.
 
 Play the current `master` build:
 
@@ -45,7 +45,7 @@ module.
 The first visit shows five short tips. Skip stores that choice in
 this browser.
 
-- **Title.** New game, Continue (when a save exists), Settings, Credits.
+- **Title.** New game, Continue (when a save exists), Settings, Credits. Pick Syndicate zip is optional and off by default: the public page uses our own setting. Forget Syndicate zip drops a zip kept in this browser. The zip is never uploaded.
 - **New game.** Harbour (seed 42), Foundry (seed 7), or Marches (seed 100) locks the world. Free play takes a typed seed or a rolled one.
 - **Map.** Click or tap a region for its briefing, then Start. Pause, 1×, 2×, and 4× advance the campaign. The side sheet is finances, a research grant (0, 40, or 80), the tree, and the roster. Hire costs 400. On a phone the sheet is at the bottom.
 - **Mission.** Tap a person, then a tile, to walk. Tap an enemy to attack. Drag pans. A pinch, or + and −, zooms. Arrow keys pan.

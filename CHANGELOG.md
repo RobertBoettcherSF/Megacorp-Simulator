@@ -6,6 +6,15 @@
 Versions match the design item. Item 12 was skipped, so there is no
 0.12.0. The reasoning for each call is in `docs/DESIGN.md`.
 
+## 0.29.0 — optional Syndicate zip, steps 1–4
+
+The public page still starts with no original files. Pick Syndicate
+zip reads only the central directory, Ada reports Syndicate Plus,
+1993 only, American Revolt, or not a Syndicate zip, and the Blob
+stays in IndexedDB until Forget. RNC method 1 unpacks synthetic
+streams. The old FreeSynd inventory is marked as history and is not
+a format source.
+
 ## 0.28.0 — polish
 
 Opening funds 2400, upkeep 10 per living agent, a win of 1200 plus
