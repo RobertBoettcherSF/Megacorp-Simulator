@@ -40,6 +40,8 @@ project Megacorp_Lib is
       "Megacorp.Session",
       "Megacorp.Menu",
       "Megacorp.Sound",
+      "Megacorp.RNC",
+      "Megacorp.Syndicate",
       "Megacorp.Save",
       "Megacorp.Save.Log",
       "Megacorp.Save.Migrate",

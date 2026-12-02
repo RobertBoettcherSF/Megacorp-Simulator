@@ -35,6 +35,8 @@ with Megacorp.Research;
 with Megacorp.Session;
 with Megacorp.Menu;
 with Megacorp.Sound;
+with Megacorp.RNC;
+with Megacorp.Syndicate;
 with Smoke_Check;
 
 procedure Megacorp_Smoke is
@@ -59,9 +61,9 @@ procedure Megacorp_Smoke is
    Later    : Megacorp.Host.Milliseconds;
 begin
    Smoke_Check.Expect
-     (Megacorp.Version = "0.28.0"
+     (Megacorp.Version = "0.29.0"
       and then Megacorp.Name = "Megacorp Simulator",
-      "version 0.28.0");
+      "version 0.29.0");
    Smoke_Check.Expect
      (not Megacorp.Save.Looks_Saved ("NOT-A-SAVE")
       and then Megacorp.Save.Looks_Saved
@@ -2885,6 +2887,158 @@ begin
         (Tape.Count > 0
          and then Ear.Seal (Tape) = "6749fcdb148bd0ce",
          "a scripted mission has a fixed sound digest");
+   end;
+
+   declare
+      package Pack renames Megacorp.RNC;
+      use type Pack.Status;
+      use type Pack.Byte;
+      use type Pack.Bytes;
+      Src : Pack.Bytes (1 .. 64) := (others => 0);
+      Outb : Pack.Bytes (1 .. 256) := (others => 0);
+      Back : Pack.Bytes (1 .. 64) := (others => 0);
+      Tiny : Pack.Bytes (1 .. 1) := (others => 0);
+      N : Natural;
+      M : Natural;
+      St : Pack.Status;
+
+      procedure Load (Text : String);
+      function Same (Len : Natural) return Boolean;
+
+      procedure Load (Text : String) is
+      begin
+         for I in Text'Range loop
+            Src (I) := Pack.Byte (Character'Pos (Text (I)));
+         end loop;
+      end Load;
+
+      function Same (Len : Natural) return Boolean is
+      begin
+         return Back (1 .. Len) = Src (1 .. Len);
+      end Same;
+   begin
+      Load ("Hello");
+      St := Pack.Pack (Src (1 .. 5), Outb, N);
+      Smoke_Check.Expect (St = Pack.Done, "rnc pack writes a stream");
+      St := Pack.Unpack (Outb, N, Back, M);
+      Smoke_Check.Expect
+        (St = Pack.Done and then M = 5 and then Same (5),
+         "rnc literals round-trip");
+      Load ("abcabc");
+      St := Pack.Pack (Src (1 .. 6), Outb, N);
+      Smoke_Check.Expect (St = Pack.Done, "rnc copy pack writes");
+      St := Pack.Unpack (Outb, N, Back, M);
+      Smoke_Check.Expect
+        (St = Pack.Done and then M = 6 and then Same (6),
+         "rnc copy round-trip");
+      St := Pack.Pack (Src (1 .. 0), Outb, N);
+      Smoke_Check.Expect (St = Pack.Done, "rnc empty pack writes");
+      St := Pack.Unpack (Outb, N, Back, M);
+      Smoke_Check.Expect
+        (St = Pack.Done and then M = 0,
+         "rnc empty round-trip");
+      Load ("Hello");
+      St := Pack.Unpack (Src, 5, Back, M);
+      Smoke_Check.Expect
+        (St = Pack.Raw and then M = 5 and then Same (5),
+         "an unpacked file passes through");
+      Load ("Hello");
+      St := Pack.Pack (Src (1 .. 5), Outb, N);
+      Smoke_Check.Expect (St = Pack.Done, "rnc pack before corruption");
+      Outb (N) := Outb (N) xor 16#FF#;
+      St := Pack.Unpack (Outb, N, Back, M);
+      Smoke_Check.Expect
+        (St = Pack.Bad_Crc, "a corrupt rnc stream is refused");
+      Load ("Hello");
+      St := Pack.Pack (Src (1 .. 5), Outb, N);
+      Smoke_Check.Expect (St = Pack.Done, "rnc pack before method");
+      Outb (4) := 2;
+      St := Pack.Unpack (Outb, N, Back, M);
+      Smoke_Check.Expect
+        (St = Pack.Bad_Method, "rnc method 2 is refused");
+      St := Pack.Unpack (Outb, 10, Back, M);
+      Smoke_Check.Expect
+        (St = Pack.Bad_Header, "a short rnc header is refused");
+      Load ("Hello");
+      St := Pack.Pack (Src (1 .. 5), Outb, N);
+      Smoke_Check.Expect (St = Pack.Done, "rnc pack before overrun");
+      St := Pack.Unpack (Outb, N, Tiny, M);
+      Smoke_Check.Expect
+        (St = Pack.Overrun, "rnc output that will not fit is refused");
+   end;
+
+   declare
+      package Box renames Megacorp.Syndicate;
+      use type Box.Verdict;
+      Buf : Box.Bytes (1 .. 256) := (others => 0);
+      Used : Natural := 3;
+      Count : Natural := 0;
+
+      procedure Add (Name : String; Size : Natural);
+      procedure Seal;
+      procedure Reset;
+
+      procedure Add (Name : String; Size : Natural) is
+      begin
+         Buf (Used) := Box.Byte (Name'Length);
+         Used := Used + 1;
+         for I in Name'Range loop
+            Buf (Used) := Box.Byte (Character'Pos (Name (I)));
+            Used := Used + 1;
+         end loop;
+         Buf (Used) := Box.Byte (Size mod 256);
+         Buf (Used + 1) := Box.Byte ((Size / 256) mod 256);
+         Buf (Used + 2) := Box.Byte ((Size / 65536) mod 256);
+         Buf (Used + 3) := 0;
+         Used := Used + 4;
+         Count := Count + 1;
+      end Add;
+
+      procedure Seal is
+      begin
+         Buf (1) := Box.Byte (Count mod 256);
+         Buf (2) := Box.Byte (Count / 256);
+      end Seal;
+
+      procedure Reset is
+      begin
+         Used := 3;
+         Count := 0;
+      end Reset;
+
+      Found : Box.Report;
+   begin
+      Add ("SYNDICAT/DATA/INTRO.EXE", 12);
+      Add ("SYNDICAT/DATA/madeup.dat", 4);
+      Seal;
+      Found := Box.Classify (Buf (1 .. Used - 1));
+      Smoke_Check.Expect
+        (Found.Kind = Box.Base_1993
+         and then Found.Intro_Size = 12
+         and then Found.Files = 2,
+         "a 1993-style index is the base game");
+      Reset;
+      Add ("data/intro.exe", 20);
+      Add ("datadisk/notes.txt", 8);
+      Seal;
+      Found := Box.Classify (Buf (1 .. Used - 1));
+      Smoke_Check.Expect
+        (Found.Kind = Box.Plus and then Found.Has_Disk,
+         "data plus datadisk is Syndicate Plus");
+      Reset;
+      Add ("Game/SAVE2/slot.bin", 3);
+      Seal;
+      Found := Box.Classify (Buf (1 .. Used - 1));
+      Smoke_Check.Expect
+        (Found.Kind = Box.Revolt,
+         "save2 is American Revolt");
+      Reset;
+      Add ("readme.txt", 9);
+      Seal;
+      Found := Box.Classify (Buf (1 .. Used - 1));
+      Smoke_Check.Expect
+        (Found.Kind = Box.Not_Syndicate,
+         "an unrelated zip is not Syndicate");
    end;
 
    if Smoke_Check.Failure_Count = 0 then

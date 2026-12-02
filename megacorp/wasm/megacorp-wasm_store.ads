@@ -105,4 +105,27 @@ package Megacorp.Wasm_Store is
      with Export,
           Convention => C,
           External_Name => "megacorp_sound_size";
+
+   --  Version 0.29. The host writes a path index into this buffer.
+   --  Names and sizes only. No file bytes cross this way.
+   function Synd_Buffer return System.Address
+     with Export,
+          Convention => C,
+          External_Name => "megacorp_synd_buffer";
+
+   function Synd_Capacity return Interfaces.Unsigned_32
+     with Export,
+          Convention => C,
+          External_Name => "megacorp_synd_capacity";
+
+   function Synd_Commit
+     (Length : Interfaces.Unsigned_32) return Interfaces.Unsigned_32
+     with Export,
+          Convention => C,
+          External_Name => "megacorp_synd_commit";
+
+   function Synd_Field (Index : Interfaces.Unsigned_32) return Integer
+     with Export,
+          Convention => C,
+          External_Name => "megacorp_synd_field";
 end Megacorp.Wasm_Store;

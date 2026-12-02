@@ -1104,6 +1104,10 @@ function paintMenu() {
   root.dataset.effects = String(menu.effects);
   root.dataset.music = String(menu.music);
   root.dataset.trouble = String(menu.trouble || 0);
+  const synd = document.getElementById("synd");
+  if (synd) {
+    synd.hidden = menu.screen !== 0;
+  }
   syncVolumes(menu);
   const stamp = [
     menu.screen, menu.choice, menu.saved, menu.speed,
@@ -1808,7 +1812,7 @@ async function main() {
   }
   await loadFile(index.maps[select.selectedIndex].file);
   try {
-    const response = await fetch("megacorp.wasm?v=028");
+    const response = await fetch("megacorp.wasm?v=029");
     if (!response.ok) {
       throw new Error(String(response.status));
     }
@@ -1832,6 +1836,9 @@ async function main() {
       paintMenu();
     };
     paintMenu();
+    if (window.MegacorpZip) {
+      window.MegacorpZip.boot();
+    }
     const loading = document.getElementById("loading");
     if (loading) {
       loading.hidden = true;
