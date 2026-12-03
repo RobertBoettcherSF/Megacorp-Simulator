@@ -1,7 +1,7 @@
 # Megacorp Simulator
 
 A campaign of generated cities, written in Ada 2012. The browser page
-draws what the Ada module computes. Version 0.29.0.
+draws what the Ada module computes. Version 0.30.0.
 
 Play the current `master` build:
 

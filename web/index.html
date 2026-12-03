@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Megacorp Simulator 0.29.0</title>
+  <title>Megacorp Simulator 0.30.0</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #171a1f;
-      --panel: #22262d;
+      --bg: #10140f;
+      --panel: #18211b;
       --ink: #e7e4dc;
       --muted: #a8a394;
-      --line: #3a404a;
+      --line: #2c4034;
     }
     * { box-sizing: border-box; }
     body {
@@ -20,87 +20,79 @@
       color: var(--ink);
       font: 16px/1.4 "Iowan Old Style", Palatino, Georgia, serif;
     }
-    header, .controls, .readout, .note {
-      padding: 0.6rem 1.2rem;
-    }
-    header { border-bottom: 1px solid var(--line); }
-    h1 {
-      margin: 0;
-      font-size: 1.4rem;
-      font-weight: 600;
-    }
-    .meta { margin: 0.2rem 0 0; color: var(--muted); }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.8rem 1.2rem;
-      align-items: center;
-      background: var(--panel);
-    }
-    label { color: var(--muted); }
-    select, button {
+    button, select {
       font: inherit;
       color: var(--ink);
-      background: var(--bg);
+      background: #102018;
       border: 1px solid var(--line);
       border-radius: 4px;
-      padding: 0.2rem 0.6rem;
-    }
-    button, select {
       min-height: 44px;
       font-size: 1rem;
       padding: 0.4rem 0.75rem;
+      cursor: pointer;
     }
-    button { cursor: pointer; }
-    #loading, #hints {
+    #side {
       position: fixed;
-      z-index: 8;
-      left: 50%;
-      top: 18vh;
-      transform: translateX(-50%);
-      width: min(92vw, 28rem);
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 1rem;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.6rem 0.35rem;
+      background: #070b0a;
+      border-right: 1px solid #1b2c23;
+      z-index: 40;
     }
-    #hints[hidden], #loading[hidden], #boot-fail[hidden] { display: none; }
-    @media (max-width: 720px) {
-      body { font-size: 17px; }
-      h1 { font-size: 1.6rem; }
-      .readout { font-size: 15px; }
+    #side button {
+      width: 100%;
+      min-height: 0;
+      font-size: 12px;
+      padding: 0.5rem 0.15rem;
+      line-height: 1.2;
     }
-    #legend { display: flex; flex-wrap: wrap; gap: 0.7rem; }
-    .swatch {
-      display: inline-flex;
+    #side button[aria-pressed="true"] {
+      border-color: #8fd3a8;
+      color: #c4f5d4;
+      background: #24533b;
+    }
+    #side .flags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      justify-content: center;
+      margin-top: auto;
+    }
+    #side .flags button { width: auto; min-height: 28px; padding: 0.2rem 0.3rem; }
+    #stamp {
+      font-size: 9.5px;
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.25;
+      color: var(--muted);
+    }
+    #wrap { margin-left: 84px; min-height: 100vh; }
+    header, .readout { padding: 0.6rem 1.2rem; }
+    h1 { margin: 0; font-size: 1.4rem; font-weight: 600; }
+    .meta { margin: 0.2rem 0 0; color: var(--muted); }
+    #playbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
       align-items: center;
-      gap: 0.35rem;
+      padding: 0.4rem 1rem;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
     }
-    .chip {
-      width: 0.9rem;
-      height: 0.9rem;
-      border: 1px solid var(--line);
-    }
-    .readout {
-      min-height: 1.6rem;
-      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-      font-size: 0.92rem;
-    }
+    #playbar button { min-height: 36px; }
     #board {
       display: flex;
       align-items: flex-start;
       gap: 0.6rem;
-      margin: 0 1.2rem 1rem;
+      margin: 0.6rem 1rem 1rem;
     }
-    #stage {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      overflow: auto;
-      max-height: 75vh;
-      flex: 1 1 auto;
-      min-width: 0;
-    }
+    #stage { flex: 1 1 auto; min-width: 0; }
     #sheet {
       width: 280px;
       flex: 0 0 280px;
@@ -111,32 +103,28 @@
       max-height: 75vh;
       overflow: auto;
     }
-    #sheet h2 {
-      margin: 0.4rem 0;
-      font-size: 1rem;
-    }
-    #sheet p { margin: 0.2rem 0; }
+    #sheet h2 { margin: 0.4rem 0; font-size: 1rem; }
     #news { color: var(--muted); }
-    @media (max-width: 720px) {
-      #board { display: block; }
-      #sheet {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: auto;
-        max-height: 46vh;
-        border-radius: 12px 12px 0 0;
-        transform: translateY(72%);
-        z-index: 3;
-      }
-      #sheet.open { transform: translateY(0); }
+    canvas { display: block; image-rendering: pixelated; background: #101216; border: 1px solid var(--line); max-width: 100%; }
+    #city { touch-action: none; }
+    body[data-view="menu"] #board,
+    body[data-view="menu"] #playbar { display: none; }
+    body[data-view="map"] #city { display: none; }
+    body[data-view="city"] #map,
+    body[data-view="city"] #sheet { display: none; }
+    #menu.full {
+      position: relative;
+      min-height: 100vh;
+      background: #10140f;
+      padding: 1.2rem 1.2rem 3rem;
     }
-    canvas { display: block; image-rendering: pixelated; background: #101216; border: 1px solid var(--line); }
-    #menu {
+    #menu.overlay {
       position: fixed;
-      inset: 0;
-      z-index: 6;
+      left: 84px;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 20;
       background: rgba(12, 14, 18, 0.96);
       overflow: auto;
       padding: 1.2rem 1.2rem 3rem;
@@ -153,7 +141,7 @@
     #synd-pick {
       font: inherit;
       color: var(--ink);
-      background: var(--bg);
+      background: #102018;
       border: 1px solid var(--line);
       border-radius: 4px;
       padding: 0.4rem 0.75rem;
@@ -168,133 +156,198 @@
     }
     #synd[hidden] { display: none; }
     #menu .picked { outline: 2px solid #f2d36b; }
-    #menu p { max-width: 36rem; }
-    #city { touch-action: none; }
-    button[aria-pressed="true"] { outline: 2px solid #e7e4dc; }
-    .note { color: var(--muted); margin-top: 0; }
+    #loading, #hints {
+      position: fixed;
+      z-index: 25;
+      left: calc(50% + 42px);
+      top: 18vh;
+      transform: translateX(-50%);
+      width: min(92vw, 28rem);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    #hints[hidden], #loading[hidden], #boot-fail[hidden],
+    #debug-tools[hidden] { display: none; }
+    #reportDlg {
+      width: min(36rem, 92vw);
+      background: #121814;
+      color: var(--ink);
+      border: 1px solid #3c6b52;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    #reportDlg::backdrop { background: rgba(0, 0, 0, 0.55); }
+    #reportDlg textarea {
+      width: 100%;
+      min-height: 5rem;
+      font: inherit;
+      color: var(--ink);
+      background: #0b120f;
+      border: 1px solid var(--line);
+    }
+    #reportDlg .row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    #debug-tools {
+      margin-top: 0.8rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--line);
+      max-height: 50vh;
+      overflow: auto;
+    }
+    #debug-tools .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    .readout { font-family: ui-monospace, Consolas, monospace; font-size: 0.92rem; }
+    .note { color: var(--muted); }
+    #legend { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .swatch { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .chip { width: 0.9rem; height: 0.9rem; border: 1px solid var(--line); }
+    @media (max-width: 720px) {
+      body { font-size: 17px; }
+      h1 { font-size: 1.6rem; }
+      #board { display: block; }
+      #sheet {
+        position: fixed;
+        left: 84px;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        max-height: 46vh;
+        border-radius: 12px 12px 0 0;
+        transform: translateY(72%);
+        z-index: 18;
+      }
+      #sheet.open { transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
-<body>
-  <div id="loading" role="status">Loading the simulation…</div>
-  <p id="boot-fail" class="readout" hidden></p>
-  <div id="hints" hidden>
-    <p id="hint-text"></p>
-    <button id="hint-next" type="button" title="Next tip">Next</button>
-    <button id="hint-skip" type="button" title="Skip the tips">Skip</button>
-  </div>
-  <header>
-    <h1>Megacorp Simulator</h1>
-    <p class="meta">version <span id="version">0.29.0</span>
-      · <span id="engine">engine: trace</span>
-      · seed <span id="seed-label">…</span></p>
-  </header>
-  <div class="controls">
-    <label>Seed
-      <select id="seed"></select>
-    </label>
-    <label>Path
-      <select id="path"></select>
-    </label>
-    <button id="play" type="button">Play</button>
-    <button id="pause" type="button">Pause</button>
-    <button id="step" type="button">Step</button>
-    <span>Tick <span id="tick">0</span></span>
-    <span id="queue">No action queue on this trace.</span>
-    <button id="view" type="button">Flat view</button>
-    <button id="world" type="button">World map</button>
-    <button id="new-world" type="button" title="Choose a scenario or a free-play seed">New world</button>
-    <button id="game-menu" type="button" title="Resume, save, or quit">Menu</button>
-    <button id="sim-pause" type="button">Pause</button>
-    <button id="sim-1" type="button" aria-pressed="true">1x</button>
-    <button id="sim-2" type="button">2x</button>
-    <button id="sim-4" type="button">4x</button>
-    <span>Sim <span id="sim-tick">0</span></span>
-    <label>Import
-      <input id="import-asset" type="file" accept=".json,.png,application/json,image/png">
-    </label>
-    <span id="store"></span>
-    <label>Day
-      <input id="day" type="range" min="0" max="365" value="0" autocomplete="off">
-      <span id="day-label">0</span>
-    </label>
-    <span>
-      <button id="zoom-out" type="button">−</button>
-      <span id="zoom-label">6 px</span>
-      <button id="zoom-in" type="button">+</button>
-    </span>
-    <div id="legend"></div>
-  </div>
-  <p id="objective" class="readout">Click a region to take a mission.</p>
-  <p id="path-status" class="readout">Paths and ped motion are precomputed by Ada.</p>
-  <p id="hover" class="readout">Hover a tile.</p>
-  <div id="board">
-  <div id="stage">
-    <canvas id="city" width="480" height="480"></canvas>
-    <canvas id="map"></canvas>
-  </div>
-  <aside id="sheet">
-    <button id="sheet-handle" type="button">Strategic</button>
-    <h2>Region</h2>
-    <section id="region-panel">Hover or tap a region.</section>
-    <h2>Corporations</h2>
-    <section id="corp-panel"></section>
-    <h2>Log</h2>
-    <section id="news">No border fights yet.</section>
-    <h2>Finances</h2>
-    <section id="finance-panel">Waiting for the books.</section>
-    <p>
-      <button id="fund-0" type="button">Grant 0</button>
-      <button id="fund-40" type="button">Grant 40</button>
-      <button id="fund-80" type="button">Grant 80</button>
-    </p>
-    <h2>Research</h2>
-    <section id="research-panel"></section>
-    <h2>Roster</h2>
-    <section id="roster-panel"></section>
-    <p><button id="hire" type="button">Hire</button></p>
-    <p><button id="reroll" type="button" hidden>Re-roll unvisited city</button></p>
-  </aside>
-  </div>
-  <p class="note">Paths, ped motion, action queues, shots, and vehicles are
-    precomputed by Ada. Play, pause, and step replay that trace.
-    The marker is the ped and the stroke is its facing. A bar above
-    a ped is health. A red shot line is a hit and a dashed line is a
-    miss. The gold diamond is an item until it is picked up.
-    A teal rectangle is a car and an amber one is a van. Grey means
-    a wreck. On the behaviour trace, colour is the role: gold
-    civilian, orange guard, blue police, red hostile. The word in
-    brackets is that ped's mood. The mission trace lists each
-    objective as open or done. A click snaps to the nearest
-    prepared start or goal. The
-    layout is a generated city. The world map is drawn from the Ada
-    module in the browser when it loads, and the day counter moves.
-    Reload continues that day. New world starts again. Import stores
-    a tileset or sprite only after the Ada module accepts it.
-    The city beside the world map is ticked by Ada. Pause, 1x, 2x,
-    and 4x also advance the campaign. Hover or tap a region for its
-    owner, income, and the corporation list. Click a region to take
-    its mission. Tap a person, then tap the marked tile, to finish
-    it. Tap an enemy to attack. Win or lose returns that result to
-    the world map.
-    A click on a region opens that city's precomputed trace.</p>
-  <div id="menu" hidden>
-    <h2 id="menu-title">Megacorp</h2>
-    <div id="menu-body"></div>
-    <div id="synd">
-      <label id="synd-pick">Pick Syndicate zip…
-        <input id="synd-file" type="file" accept=".zip"
-          title="Pick Syndicate zip…">
-      </label>
-      <button id="synd-forget" type="button" hidden
-        title="Forget Syndicate zip">Forget Syndicate zip</button>
-      <p id="synd-status" data-verdict=""></p>
+<body data-view="menu" data-screen="0">
+  <nav id="side" aria-label="Tools">
+    <button id="soundBtn" type="button" data-i18n="sound" aria-pressed="false">Sound: off</button>
+    <button id="debugBtn" type="button" data-i18n="debug">Debug</button>
+    <span class="flags" id="flags"></span>
+    <span id="stamp">v0.30.0 b20261203-1036 5673e58</span>
+  </nav>
+  <div id="wrap">
+    <div id="loading" role="status">Loading the simulation…</div>
+    <p id="boot-fail" class="readout" hidden></p>
+    <div id="hints" hidden>
+      <p id="hint-text"></p>
+      <button id="hint-next" type="button" title="Next tip">Next</button>
+      <button id="hint-skip" type="button" title="Skip the tips">Skip</button>
+    </div>
+    <header>
+      <h1>Megacorp Simulator</h1>
+      <p class="meta">version <span id="version">0.30.0</span>
+        · <span id="engine">engine: trace</span>
+        · seed <span id="seed-label">…</span></p>
+    </header>
+    <div id="playbar">
+      <button id="sim-pause" type="button" data-i18n="pause">Pause</button>
+      <button id="sim-1" type="button" aria-pressed="true">1x</button>
+      <button id="sim-2" type="button">2x</button>
+      <button id="sim-4" type="button">4x</button>
+      <button id="game-menu" type="button" data-i18n="menu" title="Resume, save, or quit">Menu</button>
+      <span>Sim <span id="sim-tick">0</span></span>
+    </div>
+    <div id="board">
+      <div id="stage">
+        <canvas id="city" width="480" height="480"></canvas>
+        <canvas id="map"></canvas>
+      </div>
+      <aside id="sheet">
+        <button id="sheet-handle" type="button" data-i18n="strategic">Strategic</button>
+        <h2>Region</h2>
+        <section id="region-panel">Hover or tap a region.</section>
+        <h2>Corporations</h2>
+        <section id="corp-panel"></section>
+        <h2>Log</h2>
+        <section id="news">No border fights yet.</section>
+        <h2>Finances</h2>
+        <section id="finance-panel">Waiting for the books.</section>
+        <p>
+          <button id="fund-0" type="button">Grant 0</button>
+          <button id="fund-40" type="button">Grant 40</button>
+          <button id="fund-80" type="button">Grant 80</button>
+        </p>
+        <h2>Research</h2>
+        <section id="research-panel"></section>
+        <h2>Roster</h2>
+        <section id="roster-panel"></section>
+        <p><button id="hire" type="button">Hire</button></p>
+        <p><button id="reroll" type="button" hidden>Re-roll unvisited city</button></p>
+      </aside>
+    </div>
+    <div id="menu" class="full">
+      <h2 id="menu-title">Megacorp</h2>
+      <div id="menu-body"></div>
+      <div id="synd">
+        <label id="synd-pick">Pick Syndicate zip…
+          <input id="synd-file" type="file" accept=".zip" title="Pick Syndicate zip…">
+        </label>
+        <button id="synd-forget" type="button" hidden title="Forget Syndicate zip">Forget Syndicate zip</button>
+        <p id="synd-status" data-verdict=""></p>
+      </div>
     </div>
   </div>
-  <script src="js/store.js?v=029c"></script>
-  <script src="js/sound.js?v=029c"></script>
-  <script src="js/play.js?v=029c"></script>
-  <script src="js/inflate.js?v=029c"></script>
-  <script src="js/zip.js?v=029c"></script>
-  <script src="js/map.js?v=029c"></script>
+  <dialog id="reportDlg">
+    <h2 id="reportTitle" data-i18n="report_title">Feedback report</h2>
+    <label><span data-i18n="expected_help">What did you expect?</span>
+      <textarea id="expected"></textarea>
+    </label>
+    <p id="reportNote"></p>
+    <div class="row">
+      <button id="reportCancel" type="button" data-i18n="cancel">Cancel</button>
+      <button id="reportCopy" type="button" data-i18n="copy_json">Copy JSON</button>
+      <button id="reportGo" type="button" data-i18n="download_report">Download report</button>
+    </div>
+    <button id="showTools" type="button" data-i18n="show_tools">Show tools</button>
+    <div id="debug-tools" hidden>
+      <div class="controls">
+        <label>Seed <select id="seed"></select></label>
+        <label>Path <select id="path"></select></label>
+        <button id="play" type="button">Play</button>
+        <button id="pause" type="button">Pause</button>
+        <button id="step" type="button">Step</button>
+        <span>Tick <span id="tick">0</span></span>
+        <span id="queue">No action queue on this trace.</span>
+        <button id="view" type="button">Flat view</button>
+        <button id="world" type="button">World map</button>
+        <button id="new-world" type="button" title="Choose a scenario or a free-play seed">New world</button>
+        <label>Import
+          <input id="import-asset" type="file" accept=".json,.png,application/json,image/png">
+        </label>
+        <span id="store"></span>
+        <label>Day
+          <input id="day" type="range" min="0" max="365" value="0" autocomplete="off">
+          <span id="day-label">0</span>
+        </label>
+        <span>
+          <button id="zoom-out" type="button">−</button>
+          <span id="zoom-label">6 px</span>
+          <button id="zoom-in" type="button">+</button>
+        </span>
+        <div id="legend"></div>
+      </div>
+      <p id="objective" class="readout">Click a region to take a mission.</p>
+      <p id="path-status" class="readout">Paths and ped motion are precomputed by Ada.</p>
+      <p id="hover" class="readout">Hover a tile.</p>
+      <p class="note">These controls replay exported traces. They are not part of a game.</p>
+    </div>
+  </dialog>
+  <script src="js/shell.js?v=030"></script>
+  <script src="js/store.js?v=030"></script>
+  <script src="js/sound.js?v=030"></script>
+  <script src="js/play.js?v=030"></script>
+  <script src="js/inflate.js?v=030"></script>
+  <script src="js/zip.js?v=030"></script>
+  <script src="js/map.js?v=030"></script>
 </body>
 </html>

@@ -99,6 +99,9 @@ wasm-ld --no-entry --export-memory --allow-undefined \
    --export=megacorp_sound --export=megacorp_sound_size \
    --export=megacorp_synd_buffer --export=megacorp_synd_capacity \
    --export=megacorp_synd_commit --export=megacorp_synd_field \
+   --export=megacorp_digest --export=megacorp_digest_size \
+   --export=megacorp_act_count --export=megacorp_act_dropped \
+   --export=megacorp_act_field \
    --export=megacorp_state --export=megacorp_state_size \
    -z stack-size=2097152 \
    megacorp_wasm.o b~megacorp_wasm.o \

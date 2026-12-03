@@ -6,6 +6,13 @@
 Versions match the design item. Item 12 was skipped, so there is no
 0.12.0. The reasoning for each call is in `docs/DESIGN.md`.
 
+## 0.30.0 — playable shell
+
+The page is one view at a time, with an 84px tool column on every
+screen. Sound stays off until it is switched on. F9 writes a
+poncelet-report. Debug trace controls are hidden until Show tools.
+Syndicate Plus steps 5 and 6 are not in this version.
+
 ## 0.29.0 — optional Syndicate zip, steps 1–4
 
 The public page still starts with no original files. Pick Syndicate
