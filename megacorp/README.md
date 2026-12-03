@@ -1,6 +1,6 @@
-# Megacorp Simulator 0.30.0
+# Megacorp Simulator 0.31.0
 
-Headless Ada core for Megacorp Simulator. Version 0.30.0 is the
+Headless Ada core for Megacorp Simulator. Version 0.31.0 is the
 playable page shell. The optional zip from 0.29.0 stays.
 Item 12, the C++ comparison, stays skipped, so there is no 0.12.0.
 Version 0.6.1 keeps the browser
@@ -238,7 +238,7 @@ atlas pixels, hover uses the tile diamond and the map still loads.
 
 Shells only, for later items: `Types`, `Assets`, `World`, `World.Gen`,
 `Map.Gen`, `Mission.Gen`, `Agents`,
-`Research`, `Session`, `Save`, `API`. There is no Syndicate asset
+`Research`, `Session`, `Save`, `API`. There is no imported asset
 package.
 
 ## Licence

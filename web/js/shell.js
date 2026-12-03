@@ -3,7 +3,7 @@
 //
 // Playable shell: the left tool column, the language of the chrome,
 // the sound switch, and the F9 report. Game text stays in Ada.
-const STAMP = "v0.30.0 b20261203-1036 5673e58";
+const STAMP = "v0.31.0 b20261203-1131 3a961d1";
 const T0 = performance.now();
 const hostLog = [];
 const errors = [];
@@ -61,7 +61,13 @@ const TEXT = {
     download_report: "Download report", copy_json: "Copy JSON", cancel: "Cancel",
     show_tools: "Show tools", hide_tools: "Hide tools",
     copied: "Copied the report.", copy_failed: "Copy failed. The report was downloaded instead.",
-    pause: "Pause", menu: "Menu", strategic: "Strategic"
+    pause: "Pause", menu: "Menu", strategic: "Strategic",
+    classic_load: "Load classic data…", classic_forget: "Forget classic data",
+    classic_empty: "No classic data is loaded. This page uses our own setting.",
+    classic_miss: "Not a recognised classic data zip",
+    classic_base: "Classic base data found",
+    classic_full: "Classic data found",
+    classic_extra: "Classic extra data found"
   },
   de: {
     sound_on: "Ton: an", sound_off: "Ton: aus", debug: "Debug",
@@ -69,7 +75,13 @@ const TEXT = {
     download_report: "Bericht laden", copy_json: "JSON kopieren", cancel: "Abbrechen",
     show_tools: "Werkzeuge", hide_tools: "Werkzeuge zu",
     copied: "Bericht kopiert.", copy_failed: "Kopieren fehlgeschlagen. Der Bericht wurde heruntergeladen.",
-    pause: "Pause", menu: "Menü", strategic: "Strategie"
+    pause: "Pause", menu: "Menü", strategic: "Strategie",
+    classic_load: "Klassische Daten laden…", classic_forget: "Klassische Daten vergessen",
+    classic_empty: "Keine klassischen Daten geladen. Diese Seite nutzt unsere eigene Kulisse.",
+    classic_miss: "Keine bekannten klassischen Daten",
+    classic_base: "Klassische Grunddaten gefunden",
+    classic_full: "Klassische Daten gefunden",
+    classic_extra: "Klassische Zusatzdaten gefunden"
   },
   es: {
     sound_on: "Sonido: sí", sound_off: "Sonido: no", debug: "Depurar",
@@ -77,7 +89,13 @@ const TEXT = {
     download_report: "Descargar informe", copy_json: "Copiar JSON", cancel: "Cancelar",
     show_tools: "Herramientas", hide_tools: "Ocultar",
     copied: "Informe copiado.", copy_failed: "No se pudo copiar. El informe se descargó.",
-    pause: "Pausa", menu: "Menú", strategic: "Estrategia"
+    pause: "Pausa", menu: "Menú", strategic: "Estrategia",
+    classic_load: "Cargar datos clásicos…", classic_forget: "Olvidar datos clásicos",
+    classic_empty: "No hay datos clásicos. Esta página usa nuestro propio escenario.",
+    classic_miss: "No es un archivo de datos clásicos conocido",
+    classic_base: "Datos clásicos de base encontrados",
+    classic_full: "Datos clásicos encontrados",
+    classic_extra: "Datos clásicos extra encontrados"
   },
   fr: {
     sound_on: "Son : oui", sound_off: "Son : non", debug: "Debug",
@@ -85,9 +103,22 @@ const TEXT = {
     download_report: "Télécharger", copy_json: "Copier JSON", cancel: "Annuler",
     show_tools: "Outils", hide_tools: "Masquer",
     copied: "Rapport copié.", copy_failed: "Copie impossible. Le rapport a été téléchargé.",
-    pause: "Pause", menu: "Menu", strategic: "Stratégie"
+    pause: "Pause", menu: "Menu", strategic: "Stratégie",
+    classic_load: "Charger des données classiques…", classic_forget: "Oublier les données classiques",
+    classic_empty: "Aucune donnée classique. Cette page utilise notre propre décor.",
+    classic_miss: "Archive de données classiques non reconnue",
+    classic_base: "Données classiques de base trouvées",
+    classic_full: "Données classiques trouvées",
+    classic_extra: "Données classiques supplémentaires trouvées"
   }
 };
+
+function classicLabel(code) {
+  const keys = ["classic_miss", "classic_base", "classic_full", "classic_extra"];
+  return t(keys[code] || "classic_miss");
+}
+window.classicLabel = classicLabel;
+window.classicEmpty = () => t("classic_empty");
 
 function t(key) {
   const pack = TEXT[uiLang] || TEXT["en-GB"];
@@ -107,6 +138,14 @@ function applyLang() {
   document.querySelectorAll("#flags button").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.lang === uiLang));
   });
+  const classic = document.getElementById("classic-status");
+  if (classic) {
+    if (classic.dataset.verdict === "") {
+      classic.textContent = t("classic_empty");
+    } else if (classic.dataset.verdict) {
+      classic.textContent = classicLabel(Number(classic.dataset.verdict));
+    }
+  }
   const tools = document.getElementById("showTools");
   const drawer = document.getElementById("debug-tools");
   if (tools && drawer) {
@@ -190,7 +229,7 @@ function buildReport(expected, reason) {
     office = null;
   }
   const city = window.__city || null;
-  const synd = document.getElementById("synd-status");
+  const synd = document.getElementById("classic-status");
   const actions = actionLog();
   const hash = digestText();
   const day = world && Number.isFinite(world.day) ? world.day : 0;
@@ -249,7 +288,7 @@ function buildReport(expected, reason) {
         music: menu.music
       } : null,
       log: newsLines(),
-      syndicate: synd ? {
+      classic: synd ? {
         verdict: synd.dataset.verdict || "",
         label: redact(synd.textContent || "")
       } : { verdict: "", label: "" },

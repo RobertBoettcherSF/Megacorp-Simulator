@@ -16,7 +16,7 @@ with Megacorp.Save;
 with Megacorp.Save.Log;
 with Megacorp.Session;
 with Megacorp.Sound;
-with Megacorp.Syndicate;
+with Megacorp.Classic;
 with Megacorp.Weapons;
 with Megacorp.World.Campaign;
 with Megacorp.World.Gen;
@@ -55,10 +55,10 @@ package body Megacorp.Wasm_Store is
    Extra_N : Natural := 0;
    Card : Menu.Card;
    World_Ready : Boolean := False;
-   Synd_Cap : constant := 65536;
-   Synd_Buf : array (0 .. Synd_Cap - 1) of Interfaces.Unsigned_8
+   Classic_Cap : constant := 65536;
+   Classic_Buf : array (0 .. Classic_Cap - 1) of Interfaces.Unsigned_8
      := (others => 0);
-   Synd_Report : Syndicate.Report;
+   Classic_Report : Classic.Report;
    Act_Max : constant := 64;
    type Act_Rec is record
       Day, Code, A, B, C : Integer := 0;
@@ -1105,56 +1105,56 @@ package body Megacorp.Wasm_Store is
       return Interfaces.Unsigned_32 (Sound_Used);
    end Sound_State_Size;
 
-   function Synd_Buffer return System.Address is
+   function Classic_Buffer return System.Address is
    begin
-      return Synd_Buf'Address;
-   end Synd_Buffer;
+      return Classic_Buf'Address;
+   end Classic_Buffer;
 
-   function Synd_Capacity return Interfaces.Unsigned_32 is
+   function Classic_Capacity return Interfaces.Unsigned_32 is
    begin
-      return Synd_Cap;
-   end Synd_Capacity;
+      return Classic_Cap;
+   end Classic_Capacity;
 
-   function Synd_Commit
+   function Classic_Commit
      (Length : Interfaces.Unsigned_32) return Interfaces.Unsigned_32
    is
       use type Interfaces.Unsigned_32;
       Last : Natural;
-      Item : Syndicate.Bytes (0 .. Synd_Cap - 1);
+      Item : Classic.Bytes (0 .. Classic_Cap - 1);
    begin
       if Length = 0
-        or else Length > Interfaces.Unsigned_32 (Synd_Cap)
+        or else Length > Interfaces.Unsigned_32 (Classic_Cap)
       then
-         Synd_Report := (others => <>);
+         Classic_Report := (others => <>);
          return 0;
       end if;
       Last := Natural (Length);
       for I in 0 .. Last - 1 loop
-         Item (I) := Syndicate.Byte (Synd_Buf (I));
+         Item (I) := Classic.Byte (Classic_Buf (I));
       end loop;
-      Synd_Report := Syndicate.Classify (Item (0 .. Last - 1));
-      return Syndicate.Verdict'Pos (Synd_Report.Kind);
-   end Synd_Commit;
+      Classic_Report := Classic.Classify (Item (0 .. Last - 1));
+      return Classic.Verdict'Pos (Classic_Report.Kind);
+   end Classic_Commit;
 
-   function Synd_Field (Index : Interfaces.Unsigned_32) return Integer is
+   function Classic_Field (Index : Interfaces.Unsigned_32) return Integer is
    begin
       case Index is
          when 0 =>
-            return Syndicate.Verdict'Pos (Synd_Report.Kind);
+            return Classic.Verdict'Pos (Classic_Report.Kind);
          when 1 =>
-            return Synd_Report.Files;
+            return Classic_Report.Files;
          when 2 =>
-            return Synd_Report.Exe_Size;
+            return Classic_Report.Exe_Size;
          when 3 =>
-            return Boolean'Pos (Synd_Report.Has_Base);
+            return Boolean'Pos (Classic_Report.Has_Base);
          when 4 =>
-            return Boolean'Pos (Synd_Report.Has_Revolt);
+            return Boolean'Pos (Classic_Report.Has_Extra);
          when 5 =>
             return 0;
          when others =>
             return 0;
       end case;
-   end Synd_Field;
+   end Classic_Field;
 
    function World_Digest return System.Address is
    begin

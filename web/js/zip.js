@@ -4,14 +4,14 @@
 // One owner-supplied zip. The host reads the central directory
 // with File.slice, keeps the Blob in IndexedDB, and asks Ada
 // what the names are. File bytes are not uploaded.
-const MegacorpZip = (() => {
+const MegacorpClassic = (() => {
   const VERDICT = [
-    "Not a Syndicate zip",
-    "1993 only",
-    "Syndicate Plus found",
-    "American Revolt present"
+    "Not a recognised classic data zip",
+    "Classic base data found",
+    "Classic data found",
+    "Classic extra data found"
   ];
-  const NONE = "No Syndicate files are loaded. This page uses our own setting.";
+  const NONE = "No classic data is loaded. This page uses our own setting.";
   let blob = null;
 
   const u16 = (view, at) => view.getUint16(at, true);
@@ -21,7 +21,7 @@ const MegacorpZip = (() => {
 
   function db() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open("megacorp-syndicate", 1);
+      const request = indexedDB.open("megacorp-classic", 1);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains("zip")) {
           request.result.createObjectStore("zip");
@@ -127,7 +127,7 @@ const MegacorpZip = (() => {
     const firsts = new Set(list.map((e) => e.name.split(/[/\\]/)[0]));
     const nested = list.some((e) => /[/\\]/.test(e.name));
     const only = firsts.size === 1 ? [...firsts][0] : "";
-    const keep = /^(data|datadisk|save|save2|sb16|syndicat)$/i.test(only);
+    const keep = /^(data|datadisk|save|save2|sb16)$/i.test(only);
     const top = only && nested && !keep ? only : "";
     for (const e of list) {
       let key = top ? e.name.slice(top.length + 1) : e.name;
@@ -138,21 +138,22 @@ const MegacorpZip = (() => {
   }
 
   function rank(key) {
+    let score = 12 - key.split("/").length;
     if (key.includes("sb16/")) {
-      return 0;
+      score -= 6;
     }
-    if (key.includes("syndicat/data/") || key.includes("datadisk/data/")) {
-      return 3;
+    if (key.includes("datadisk/data/")) {
+      score += 2;
     }
     if (/(^|\/)data\/(hpalette|hblk01|col01|hspr)/.test(key)) {
-      return 2;
+      score += 2;
     }
-    return 1;
+    return score;
   }
 
   function commitIndex(wasm, list) {
-    const cap = wasm.megacorp_synd_capacity();
-    const ptr = wasm.megacorp_synd_buffer();
+    const cap = wasm.megacorp_classic_capacity();
+    const ptr = wasm.megacorp_classic_buffer();
     const mem = new Uint8Array(wasm.memory.buffer);
     const view = new DataView(mem.buffer, ptr, cap);
     const enc = new TextEncoder();
@@ -168,7 +169,7 @@ const MegacorpZip = (() => {
         continue;
       }
       const need = 1 + name.length + 4;
-      if (total + need > cap || chosen.length >= 700) {
+      if (total + need > cap || chosen.length >= 1600) {
         continue;
       }
       const size = Number(entry.usize);
@@ -188,16 +189,19 @@ const MegacorpZip = (() => {
       view.setUint32(at, entry.size >>> 0, true);
       at += 4;
     }
-    const code = wasm.megacorp_synd_commit(at);
+    const code = wasm.megacorp_classic_commit(at);
+    const label = window.classicLabel
+      ? window.classicLabel(code)
+      : (VERDICT[code] || VERDICT[0]);
     return {
       code,
-      files: wasm.megacorp_synd_field(1),
-      text: VERDICT[code] || VERDICT[0]
+      files: wasm.megacorp_classic_field(1),
+      text: label
     };
   }
 
   function status() {
-    return document.getElementById("synd-status");
+    return document.getElementById("classic-status");
   }
 
   function showNone() {
@@ -205,10 +209,10 @@ const MegacorpZip = (() => {
     if (!el) {
       return;
     }
-    el.textContent = NONE;
+    el.textContent = window.classicEmpty ? window.classicEmpty() : NONE;
     el.dataset.verdict = "";
     el.dataset.files = "0";
-    const forget = document.getElementById("synd-forget");
+    const forget = document.getElementById("classic-forget");
     if (forget) {
       forget.hidden = true;
     }
@@ -222,7 +226,7 @@ const MegacorpZip = (() => {
     el.textContent = result.text;
     el.dataset.verdict = String(result.code);
     el.dataset.files = String(result.files);
-    const forget = document.getElementById("synd-forget");
+    const forget = document.getElementById("classic-forget");
     if (forget) {
       forget.hidden = false;
     }
@@ -252,7 +256,7 @@ const MegacorpZip = (() => {
 
   async function examine(file) {
     const wasm = window.wasmExports;
-    if (!wasm || !wasm.megacorp_synd_commit) {
+    if (!wasm || !wasm.megacorp_classic_commit) {
       throw new Error("the simulation is not ready");
     }
     const idx = await readZipIndex(file);
@@ -270,7 +274,7 @@ const MegacorpZip = (() => {
     } catch (err) {
       /* A missing database is already forgotten. */
     }
-    const input = document.getElementById("synd-file");
+    const input = document.getElementById("classic-file");
     if (input) {
       input.value = "";
     }
@@ -278,7 +282,7 @@ const MegacorpZip = (() => {
   }
 
   async function boot() {
-    const input = document.getElementById("synd-file");
+    const input = document.getElementById("classic-file");
     const forgetBtn = document.getElementById("synd-forget");
     if (input && !input.dataset.bound) {
       input.dataset.bound = "yes";
@@ -342,4 +346,5 @@ const MegacorpZip = (() => {
 
   return { boot, forget, examine, readZipIndex, readEntry, VERDICT };
 })();
-window.MegacorpZip = MegacorpZip;
+window.MegacorpClassic = MegacorpClassic;
+window.MegacorpZip = MegacorpClassic;

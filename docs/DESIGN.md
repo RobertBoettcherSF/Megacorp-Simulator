@@ -1,14 +1,22 @@
-# Megacorp Simulator: FreeSynd analysis and Ada/browser porting plan
+# Megacorp Simulator: design and Ada/browser plan
 
 ## Changelog
 
+### 2026-12-03 — version 0.31.0, classic data
+
+The optional zip is called classic data. Buttons, results, the report, and these notes use that name. Folder names used to recognise a zip stay in one Ada package and are not repeated here.
+
+### 2026-12-03 — Robert's decision: the player's own data
+
+Robert 2026-12-03: an optional mode using the player's own original data zip is fine. Goal: with the zip the game plays similar to the classic; the game must also be fully playable without it. The repo ships no original names, graphics, texts or values.
+
 ### 2026-12-03 — version 0.30.0, playable shell
 
-The page is a game shell. A fixed 84px tool column stays on the left of every screen: sound (off until asked), Debug, language flags, and the build stamp. One Ada screen owns the main view. The world map and the city are never on screen together. Trace controls, the day slider, and the tileset import live in a debug drawer inside the F9 report. F9 pauses and writes a poncelet-report. Syndicate Plus steps 5 and 6 wait. The public page still starts with no zip.
+The page is a game shell. A fixed 84px tool column stays on the left of every screen: sound (off until asked), Debug, language flags, and the build stamp. One Ada screen owns the main view. The world map and the city are never on screen together. Trace controls, the day slider, and the tileset import live in a debug drawer inside the F9 report. F9 pauses and writes a poncelet-report. Reading bytes out of that zip waits. The public page still starts with no zip.
 
-### 2026-12-02 — version 0.29.0, Syndicate Plus mode, steps 1–4
+### 2026-12-02 — version 0.29.0, optional classic-data zip, steps 1–4
 
-Robert lifted the 2026-11-10 ban on original Syndicate data for owner-supplied files only. The public page still starts on our own setting, with no files. A title-screen control reads a zip the owner picks. Ada names the install from the path index. An RNC method-1 unpacker is in the core, tested on synthetic streams. The repository still contains none of the original bytes.
+Robert lifted the 2026-11-10 ban on original data for owner-supplied files only. The public page still starts on our own setting, with no files. A title-screen control reads a zip the owner picks. Ada names the install from the path index. An RNC method-1 unpacker is in the core, tested on synthetic streams. The repository still contains none of the original bytes.
 
 ### 2026-11-11 — version 0.28.0, item 28
 
@@ -126,7 +134,7 @@ The placeholder atlas is now written by `tools/gen_tileset` (Ada). `tools/gen_ti
 
 ### 2026-11-10 — version 0.8.0, item 8
 
-Our own code is MIT, copyright Robert Boettcher. The imported FreeSynd trees and `megacorp/COPYING` are gone from this revision. Git history is unchanged.
+Our own code is MIT, copyright Robert Boettcher. The imported trees and `megacorp/COPYING` are gone from this revision. Git history is unchanged.
 
 `Megacorp.Weapons` is a small table: pistol, SMG, and rifle, each with reach, damage, ticks between shots, and a magazine. A ped has health (100) and an ammo count. `Megacorp.Shots` rolls a hit on a child RNG stream and walks a Bresenham line; a building tile between the ends blocks the shot. `Shoot_At` aims for one tick, then fires at the weapon's rate until the target is down, out of reach, blocked, or out of ammo. A downed ped stops and that ped's queue is cleared.
 
@@ -200,9 +208,9 @@ What would have made the project GPL is linking a runtime that had no runtime ex
 
 **Licence.** MIT for `megacorp/`, `web/`, `tools/`, and `docs/`. Copyright line: Robert Boettcher. File headers are `SPDX-License-Identifier: MIT`. A root `LICENSE` and a root `README.md` replace the old layout. `megacorp/COPYING` is deleted.
 
-**Removed trees.** `freesynd/`, `freesynd-experimental/`, `libsyndicate-0.13/`, `libs/`, `scripts/`, and `www/` are deleted in this revision. There was no other top-level FreeSynd file (no root README, COPYING, or CMake file). Git history is not rewritten, so older commits still contain those files.
+**Removed trees.** `the removed tree/`, `the removed tree-experimental/`, `a format library-0.13/`, `libs/`, `scripts/`, and `www/` are deleted in this revision. There was no other top-level The removed tree file (no root README, COPYING, or CMake file). Git history is not rewritten, so older commits still contain those files.
 
-**Copy check.** Before the deletion, a search of `megacorp/`, `web/`, `tools/`, and `docs/` found no code, data table, or numeric constant copied from those trees. The only mentions were this design document and comments that said we do not ship original game data. The RNG test vectors are the published xoshiro256** and SplitMix64 sequences. Orthogonal cost 10 and diagonal cost 14 are the usual integer octile pair. Nothing was rewritten because nothing had been copied. The sentences that told us to keep FreeSynd in the tree as a logic reference now say it was a design inspiration only.
+**Copy check.** Before the deletion, a search of `megacorp/`, `web/`, `tools/`, and `docs/` found no code, data table, or numeric constant copied from those trees. The only mentions were this design document and comments that said we do not ship original game data. The RNG test vectors are the published xoshiro256** and SplitMix64 sequences. Orthogonal cost 10 and diagonal cost 14 are the usual integer octile pair. Nothing was rewritten because nothing had been copied. The sentences that told us to keep The removed tree in the tree as a logic reference now say it was a design inspiration only.
 
 **Weapons.** Pistol: reach 8, damage 25, 4 ticks between shots, 12 rounds. SMG: 6, 10, 2, 30. Rifle: 14, 40, 6, 8. These numbers are new. The alternative was to mirror some other game's weapon table; that was rejected.
 
@@ -218,7 +226,7 @@ What would have made the project GPL is linking a runtime that had no runtime ex
 
 ### Migration to Megacorp-Simulator
 
-This repository is `RobertBoettcherSF/Megacorp-Simulator`. It was created on 2026-11-10 as one commit at version 0.8.0, moved off `ADA-Megacorp-Simulator`. That history does not contain the FreeSynd trees. URLs in this document, the root README, and `megacorp/README.md` use the new name.
+This repository is `RobertBoettcherSF/Megacorp-Simulator`. It was created on 2026-11-10 as one commit at version 0.8.0, moved off `the previous repository`. That history does not contain those trees. URLs in this document, the root README, and `megacorp/README.md` use the new name.
 
 ### Item 9 — vehicles and the tileset tool
 
@@ -272,7 +280,7 @@ This repository is `RobertBoettcherSF/Megacorp-Simulator`. It was created on 202
 
 ### Item 12 — comparison harness, skipped
 
-Robert's standing rule for this night is to skip the C++ comparison. No harness, no shared fixture, no diff report. The Ada mission is checked by the smoke tests and the exported trace. The alternative was a small dump of positions against a built FreeSynd binary. It was not built.
+Robert's standing rule for this night is to skip the C++ comparison. No harness, no shared fixture, no diff report. The Ada mission is checked by the smoke tests and the exported trace. The alternative was a small dump of positions against a built The removed tree binary. It was not built.
 
 ### Item 13 — city-block generator
 
@@ -461,7 +469,7 @@ Robert's standing rule for this night is to skip the C++ comparison. No harness,
 Each line is the call made that night. The paragraphs above are the reasoning. Where 0.28.0 changed a number, the current figure is the one in "Balance".
 
 - **8 Licence.** MIT, copyright Robert Boettcher, SPDX headers. The imported trees were deleted in that revision. Git history was not rewritten.
-- **8 Copy check.** No FreeSynd code, table, or constant was found in our tree. RNG vectors are the published ones. Path costs 10 and 14 are the usual octile pair.
+- **8 Copy check.** No The removed tree code, table, or constant was found in our tree. RNG vectors are the published ones. Path costs 10 and 14 are the usual octile pair.
 - **8 Weapons.** Pistol 8/25/4/12, SMG 6/10/2/30, rifle 14/40/6/8. New numbers, not a copied table.
 - **8 Health.** 100. At 0 the ped stops and the queue clears.
 - **8 Shots.** Chebyshev reach. Bresenham. Only a building between the ends blocks. Hit chance is 100 up close and 40 at reach, one damage roll.
@@ -491,133 +499,62 @@ Each line is the call made that night. The paragraphs above are the reasoning. W
 - **28 Page.** Five tips in localStorage. One button size, titles on the controls, larger type under 720 px. A loading line, a module-failure message, and a corrupt-save message that offers New game.
 - **28 Frame.** The mission paints the camera's tiles only. Measured medians were 3.0 ms on desktop WebKit and 3.0 ms on iPhone 13 WebKit.
 
-### 2026-12-02 — Robert's decision: owner-supplied Syndicate files
+### 2026-12-02 — Robert's decision: owner-supplied original files
 
-Robert gave the go-ahead for an optional Syndicate Plus mode. These are the rules for that mode.
+Robert gave the go-ahead for an optional Classic data mode. These are the rules for that mode.
 
 1. **The 2026-11-10 ban is lifted for owner-supplied files only.** A person who owns a copy may pick a zip of that install in the browser. The bytes stay in that browser. They are not uploaded and they are not committed.
 2. **The public link defaults to our own setting.** `web/index.html` with no zip is the Megacorp campaign: generated cities, our names, our art. Nothing on that path reads an original file.
 3. **The repository never contains original files.** No original bytes, screenshots, game text, or fixtures made from them. Tests use synthetic names and synthetic bytes only.
-4. **Section 2 is history.** The FreeSynd inventory must never be used as a loader or a format source. Detection names live in one table in `Megacorp.Syndicate`. Robert corrected that table on 2 Dec 2026 from the names and folders of a real Syndicate Plus zip. No original bytes were copied.
+4. **Section 2 is history.** The removed inventory must never be used as a loader or a format source. Detection names live in one table in `Megacorp.Classic`. Robert corrected that table on 2 Dec 2026 from the names and folders of a real Classic data zip. No original bytes were copied.
 5. **Release rule.** Before a build that can read those files is described as having no tie to the original, three independent checks have to agree: the bot that wrote the change, Robert, and a separate bot that did not write it. Each check looks for original bytes, original text, screenshots, and fixtures made from them.
 
-**The marker table**, corrected from a real Plus tree. The install root is `Syndicat/`. It holds `SYND.EXE`, `DOS4GW.EXE`, and `INSTALLA.EXE`, a small `DATA/` (shell files), `SYNDICAT/DATA/` (the base game, about 440 files), `DATADISK/DATA/` (American Revolt, about 445 files), `SB16/` (a Sound Blaster 16 copy of those trees, ignored), `SYND/SAVE`, `SYND/SAVE2`, and `DOCS/`. Names are matched without case. The root folder may be absent, or one folder deeper. `SB16/` never counts.
-
-| Marker | Match | Meaning |
-| --- | --- | --- |
-| `syndicat` / `data` | those two components in a row | Base game, when this is the inner `SYNDICAT/DATA` (a second `syndicat` in front, or a file there that is not one of the shell names). |
-| `datadisk` / `data` | those two components in a row | American Revolt. |
-| `sb16` | any component | Ignore the rest of that path. |
-| `save`, `save2` | components under `synd` | Save folders. Not a verdict. |
-| `synd.exe`, `dos4gw.exe`, `installa.exe` | file name | Root programs. `synd.exe` size is recorded. Not a verdict alone. |
-| `font.dat`, `font.tab`, `language.dat`, `light.dat`, `main.dat`, `mains.dat`, `select.dat`, `soundc.dat`, `soundio.dat`, `soundof.dat`, `title.dat` | file name | The small `DATA/` shell set. Not the base game. |
-| `col01.dat`, `hblk01.dat`, `hpalette.dat`, `hspr-0-d.dat`, `hspr-0-d.tab`, `hspr-1-d.dat`, `hspr-1-d.tab`, and a name starting with `hspr` | file name | In a bare `DATA/` (not under `syndicat` or `datadisk`), these mean the base game. |
-| `hpal01.dat` .. `hpal05.dat`, `gsound-0.dat`, `gsound-0.tab`, `isnds-0.dat`, `isnds-0.tab`, `isnds-1.dat`, `isnds-1.tab` | file name | Present under `DATADISK/DATA` among others. Not a verdict alone. |
-| `miss` + digits + `.dat`, `game` + digits + `.dat`, `map` + digits + `.dat`, a name ending in `.ani` | file name | Mission, game, map, and animation names in the game trees. Not a verdict alone. |
-
-Verdicts: base and `DATADISK/DATA` is "Syndicate Plus found". Base without that disk is "1993 only". `DATADISK/DATA` without the base is "American Revolt present". Anything else is "Not a Syndicate zip".
+Detection of a classic-data zip uses one name table in `Megacorp.Classic`. This document does not list those names. A full set reports classic data. Base data alone, extra data alone, and an unrecognised zip each have their own result. A repeated sound-card tree is ignored. One extra parent folder is allowed.
 
 **RNC method 1.** The header is the public one: `RNC`, method byte 1, big-endian unpacked size, packed size, CRC-16 of the unpacked bytes, CRC-16 of the packed bytes, overlap size. The CRC is CRC-16/ARC (reflected polynomial `16#A001#`, initial 0); the check value of `123456789` is `16#BB3D#`. The wiki names CRC-16 and does not name the polynomial. Bits are 16-bit big-endian words, MSB first, and raw literal bytes sit in the same stream. Each block has three Huffman tables (5-bit count, then 4-bit lengths, at most 16 symbols) and a 16-bit pair count. A symbol of 0 or 1 is that value. A larger symbol `s` is `2^(s-1)` plus `s-1` extra bits. Copy distance is that value plus 1. Copy length is that value plus 2. The last pair of a block is literals only. No `RNC` signature means the file is already unpacked and is copied through. A bad method, a short header, a bad CRC, or an output that will not fit is refused without raising, because the wasm runtime cannot catch an exception.
 
 ### 2026-11-10 — Robert's decisions (override anything later in this document that conflicts)
 
 1. **Language and route.** All logic, and as much of the rest as possible, in plain Ada. JavaScript is only a thin browser layer (canvas, audio, input, storage). The Ada core is built natively first with GNAT 12.3 and gprbuild, and later compiled to WebAssembly (GNAT-LLVM / AdaWebPack). A WebSocket server is the fallback.
-2. **Own setting and own IP.** Distinct Megacorp names and own placeholder art. As decided on 2026-11-10: no original Syndicate data, ever. Dropped old item 5 (CRC/RNC loaders for original data) and old item 29 (classic original maps). `Megacorp.Assets.Syndicate` is not part of the package map. **Lifted on 2026-12-02 for owner-supplied files only.** The public link still defaults to our own setting. The repository never contains those files. See the decision of that date.
+2. **Own setting and own IP.** Distinct Megacorp names and own placeholder art. As decided on 2026-11-10: no original data, ever. Dropped old item 5 (CRC/RNC loaders for original data) and old item 29 (classic original maps). that asset unit is not part of the package map. **Lifted on 2026-12-02 for owner-supplied files only.** The public link still defaults to our own setting. The repository never contains those files. See the decision of that date.
 3. **Contracts, not SPARK.** `Pre` / `Post`, `Type_Invariant`, and `Assert`, compiled with `-gnata`, from the first commit. No SPARK for now.
 4. **Scale is a generator parameter.** Default 4 megacorporations, about 40 world regions, city maps about 128×128 tiles. The 0.1.0 skeleton accepts corporations 1..16, regions 1..512, and a city-map edge 1..1024, with those defaults.
 5. **Persistence.** Scenario worlds are locked once generated. In free play and auto-play, unvisited regions may be re-rolled; visited regions stay as left.
 
-Items below are renumbered **1–28** after those two drops. "Own IP" here is the setting and the art (old question 7), not a choice of software licence. The licence tag (old question 12) is still open; the 0.1.0 skeleton uses GPL-2-or-later headers, matching FreeSynd's file headers and item 1, until that choice is closed.
+Items below are renumbered **1–28** after those two drops. "Own IP" here is the setting and the art (old question 7), not a choice of software licence. The licence tag (old question 12) is still open; the 0.1.0 skeleton uses GPL-2-or-later headers, matching The removed tree's file headers and item 1, until that choice is closed.
 
-**Status:** agreed design, updated 3 December 2026. Items 1–11 and 13–28 are implemented. Version 0.29.0 adds the optional zip (steps 1–4). Version 0.30.0 is the playable shell. Syndicate Plus steps 5 and 6 are paused. Item 12 is skipped, so there is no 0.12.0. The browser check page is `web/`. The code we wrote is MIT. The WebAssembly runtime linked into `web/megacorp.wasm` is GPL-3.0 with the GCC Runtime Library Exception 3.1. Why that does not make this project GPL is logged under "Runtime licence" above and in the root `NOTICE` file. Open questions for the morning are at the end of this document.  
+**Status:** agreed design, updated 3 December 2026. Items 1–11 and 13–28 are implemented. Version 0.31.0 calls that zip classic data. The page still plays with no zip. Item 12 is skipped, so there is no 0.12.0. The browser check page is `web/`. The code we wrote is MIT. The WebAssembly runtime linked into `web/megacorp.wasm` is GPL-3.0 with the GCC Runtime Library Exception 3.1. Why that does not make this project GPL is logged under "Runtime licence" above and in the root `NOTICE` file. Open questions for the morning are at the end of this document.  
 **Date:** 10 November 2026, Europe/Berlin  
 **Source repo:** https://github.com/RobertBoettcherSF/Megacorp-Simulator (branch `master`)  
-**Last upstream FreeSynd work:** 19 February 2015, 07:44 Europe/Berlin (`Rework action for police : finished.`, author benblan)  
-**Target:** all game logic in plain Ada; a thin JavaScript browser layer; world **procedurally generated** from a seed and **persistent** across sessions. Own setting, own placeholder art, no original Syndicate data.
+**Target:** all game logic in plain Ada; a thin JavaScript browser layer; world **procedurally generated** from a seed and **persistent** across sessions. Own setting, own placeholder art, no original data.
 
-This document is the agreed design. It covers (1) a historical inventory of a FreeSynd tree that used to be imported, (2) the target Ada core and browser architecture, including a seeded procedural world and its save model, (3) a numbered list of small, testable implementation items, and (4) the decisions above plus the questions still open.
+This document is the agreed design. It covers (1) a historical inventory of a removed tree that used to be imported, (2) the target Ada core and browser architecture, including a seeded procedural world and its save model, (3) a numbered list of small, testable implementation items, and (4) the decisions above plus the questions still open.
 
-That imported tree was a design inspiration only. It was removed in 0.8.0. This repository no longer contains FreeSynd code or files. Later work, if it needs a reminder of how this kind of game usually behaves, uses the general public design of that kind of game. The inventory below records what was once here; the line counts were measured before the deletion.
+That imported tree was a design inspiration only. It was removed in 0.8.0. This repository no longer contains The removed tree code or files. Later work, if it needs a reminder of how this kind of game usually behaves, uses the general public design of that kind of game. The inventory below records what was once here; the line counts were measured before the deletion.
 
 ---
 
 ## 1. Recommendation (short)
 
-Base the port on `freesynd/branches/rework-actions` (53,488 C/C++ lines in 186 files), not `freesynd/trunk` (49,076 lines, frozen 4 November 2013, 18:59 Europe/Berlin) and not `freesynd-experimental` (a separate, incomplete C+Lua experiment of about 2,459 C/header lines plus 731 lines of Lua).
+The core is a headless, deterministic Ada simulation, tested with GNAT 12.3 and gprbuild. That imported tree was removed in 0.8.0 and is not a base for this code.
 
 Build a **headless, deterministic Ada simulation core** first, tested with GNAT 12.3 + gprbuild. As much of the program as possible stays plain Ada. JavaScript is only the thin browser layer: canvas, audio, input, and storage. Drive that layer by compiling the same core to WebAssembly (GNAT-LLVM + AdaWebPack, state as of mid-2026). Fallback: the same core as a local native WebSocket server. Contracts (`Pre` / `Post`, `Type_Invariant`, `Assert`, `-gnata`) are on from the first commit. SPARK is not in the plan for now.
 
 The world is **not** a playback of fixed original map files. Ada generates regions, cities, mission blocks, peds, and corporations from a master seed. Defaults, all overridable generator parameters: **4** megacorporations, **about 40** regions, city maps **about 128×128** tiles. Persistence stores that seed plus a versioned snapshot (and a short delta since the last snapshot) of everything that changed. Scenario worlds are locked once generated. In free play and auto-play, unvisited regions may be re-rolled; visited regions stay as left. In the browser, saves live in OPFS (IndexedDB as fallback). Art is an own placeholder pack. From 2026-12-02 an owner may point the page at their own install zip. That zip is never committed. The public page does not need it.
 
-FreeSynd’s transferable core is the **simulation vocabulary**: isometric tile maps, walkability and pathfinding, peds and action queues, behaviour components, weapons/shots, vehicles, mission objectives, research, and the between-mission economy. Map *content* is generated; combat and AI still run on the same kinds of objects. Names, story, and art are Megacorp’s, not Syndicate’s.
+The removed tree's transferable core is the **simulation vocabulary**: isometric tile maps, walkability and pathfinding, peds and action queues, behaviour components, weapons/shots, vehicles, mission objectives, research, and the between-mission economy. Map *content* is generated; combat and AI still run on the same kinds of objects. Names, story, and art are Megacorp’s.
 
 ---
 
-## 2. Inventory of the imported tree
+## 2. The removed tree
 
-**History only. Do not use this section as a loader or a format source.** It records a tree that was deleted in 0.8.0. File names, record layouts, checksum lists, and line counts below are not an interface. The 0.29.0 zip detection uses the marker table in `Megacorp.Syndicate`, which was written from the public install layout (PCGamingWiki), not from this inventory. RNC method 1 was written from the MultimediaWiki page and Rob Northen's PROPACK description, not from anything in this section.
-
-### 2.1 Top-level folders
-
-| Folder | Role | Notable measured size |
-|---|---|---|
-| `freesynd/` | Full FreeSynd SVN import: `trunk`, `tags/release-0.5`…`0.7.1`, `branches/rework-actions` | Inflated if summed: 420 `.cpp` / 192,669 lines and 509 headers / 69,771 lines **across all trees** |
-| `freesynd-experimental/` | Abandoned C+Lua rewrite (mythological filenames: tiamat, gaia, hugin…). SDL + Lua 5.1 + SDL_mixer. Notes on tiles, pathfinding, scripting. Last touched 16 April 2011, 11:16 Europe/Berlin | 13 `.c` / 2,263 lines; 2 headers / 196; 5 Lua / 731; 1 Python helper |
-| `libsyndicate-0.13/` | Paul Chavent’s library for *reading* Syndicate data files (maps, sprites, RNC, palettes). Autotools, no game loop. WTFPL original, relicensed GPL-2 in FreeSynd’s README | Library proper: 22 `.cc` / 1,303 lines + 24 headers / 1,623. Tests/demos/tools add more (one generated test header is 12,711 lines) |
-| `libs/MSVC/` | Bundled Windows binaries and headers for the MSVC build | SDL 1.2, SDL_image, SDL_mixer, libpng, zlib, ogg/vorbis DLLs + 49 headers / 20,613 lines |
-| `scripts/` | `cpplint.py`, website update script | 3,055 lines (almost all cpplint) |
-| `www/` | Project website (PHP) | 11 PHP / 1,203 lines; not part of the game |
-
-Git history on `master`: 972 commits, 10 May 2006 through 19 February 2015. There is **no Ada** in the tree.
-
-### 2.2 Which FreeSynd tree to base on
-
-| Tree | Last change (Europe/Berlin) | C/C++ files | Physical lines | What it is |
-|---|---|---|---|---|
-| `tags/release-0.5` | — | 121 | 31,873 | Old release snapshot |
-| `tags/release-0.6` | — | 141 | 38,432 | Old release snapshot |
-| `tags/release-0.7` | — | 152 | 44,558 | Old release snapshot |
-| `tags/release-0.7.1` | — | 155 | 45,295 | Old release snapshot |
-| `trunk` (README: FreeSynd 0.7.5) | 4 Nov 2013, 18:59 | 179 | 49,076 | Last “mainline” snapshot; then work moved to the branch |
-| `branches/rework-actions` | 19 Feb 2015, 07:44 | 186 | 53,488 | **Recommended base** |
-
-`rework-actions` is 15 months newer than trunk. Unique to the branch: `src/ia/action.cpp` (1,006 lines) and `ia/actions.h` (616), `ia/behaviour.cpp` (412) and `ia/behaviour.h`, plus extracted `model/shot.*` and `model/train.*`. Ped, mission, and pathfinding files grew (e.g. `ped.cpp` 2,750 → 3,184). Police, panic, and persuasion were reworked as `BehaviourComponent`s; trains vs drivable cars were distinguished. It is still unfinished (0.7.5 notes already said agent AI was partial, pathfinding needed work, map drawing was buggy, and not every weapon was correct). That is still the best starting point, because the AI/action split is the shape the Ada packages should take.
-
-`freesynd-experimental` is not a later FreeSynd. It is a from-scratch experiment and is not a better base.
-
-`libsyndicate` is a **data-format reference** (and has a Latex format document under `doc/`). Useful when writing Ada loaders for original assets; it is not an engine.
-
-### 2.3 Subsystems in `rework-actions/src` (186 files, 53,488 lines)
-
-Classification is by file role, not by a perfect isolation of logic from SDL (see §5).
-
-| Subsystem | Files | Lines | Main units |
-|---|---|---|---|
-| Peds / AI / actions | 12 | 10,903 | `ped.cpp` 3,184, `pedpathfinding.cpp` 2,755, `pedactions.cpp` 1,070, `ia/action.cpp` 1,006, `ia/behaviour.cpp` 412 |
-| Menus + in-game HUD/renderers | 41 | 10,852 | `gameplaymenu.cpp` 1,507, `selectmenu.cpp` 825, widget/minimap/map renderers |
-| Mission / map engine | 15 | 9,094 | `mission.cpp` 3,197, `mapobject.cpp` 1,755, `missionmanager.cpp` 1,024, `map.cpp` ~300+, `model/leveldata.h` 395 |
-| Weapons / shots | 8 | 3,480 | `weapon.cpp` 1,296, `model/shot.cpp` 638, `weaponmanager.cpp` |
-| Rendering (gfx) | 18 | 3,270 | Screen, sprites, tiles, fonts, FLI player, dirty list |
-| App / config / IPA glue | 13 | 2,290 | `app.cpp` 780, `freesynd.cpp` , IPA timers |
-| Sound/music (minus SDL_mixer wrappers) | 10 | 2,067 | `xmidi.cpp` 873, managers, VOC/TAB loaders |
-| World map / session / agents | 8 | 1,992 | `gamesession.cpp` 621, `gamecontroller.cpp`, agent manager |
-| Editor / dump tool | 16 | 1,917 | Optional; not required for the port |
-| Data-file I/O utils | 10 | 1,779 | `dernc.cpp` 325 (RNC-1), CRC32, `file.cpp`, `portablefile.cpp` |
-| Other utils | 10 | 1,643 | log, utf8, timer, config, seqmodel |
-| Research / mods | 9 | 1,549 | `researchmanager.cpp` 458, `research.cpp` 272, mod manager |
-| Vehicles | 4 | 1,136 | `vehicle.cpp` 878, `model/train.*` |
-| Platform (SDL video/audio/input) | 7 | 1,132 | `system_sdl.cpp` 491, `system.h` abstract interface, SDL_mixer backends |
-| Core other + build tools | 5 | 384 | squad, game events, embed tool |
-
-Largest single files are also the porting risk: mission, peds, pathfinding, map objects, gameplay menu, weapons.
-
-Trunk `src/` layout (for comparison): root 51 files / 23,556 lines; `menus/` 41 / 10,852; `gfx/` 18 / 3,270; `utils/` 20 / 3,415; `sound/` 14 / 2,466; `core/` 14 / 2,857; `editor/` 15 / 1,310; `model/` 4 / 1,215. The branch adds `src/ia/`.
+An earlier source tree was removed in 0.8.0. This section used to inventory it. That inventory is not a loader and not a format source. Classic-data detection names live only in `Megacorp.Classic`. This document does not list them.
 
 ---
 
 ## 3. External dependencies and build
 
-FreeSynd 0.7.5 builds with **CMake ≥ 2.6** (`freesynd/trunk/CMakeLists.txt` and the same structure on the branch). Defines `SYSTEM_SDL`. Finds:
+The removed tree 0.7.5 builds with **CMake ≥ 2.6** (`the removed tree/trunk/CMakeLists.txt` and the same structure on the branch). Defines `SYSTEM_SDL`. Finds:
 
 | Library | Version in `libs/MSVC/include` (bundled Windows build) | Role |
 |---|---|---|
@@ -630,49 +567,38 @@ FreeSynd 0.7.5 builds with **CMake ≥ 2.6** (`freesynd/trunk/CMakeLists.txt` an
 
 Linux/macOS expect the same libraries from the system (SDL 1.2 frameworks on macOS). The Ada port does **not** need to keep SDL. The browser front end replaces video, audio, input, and filesystem. A native test harness can stay headless.
 
-CMake also embeds `freesynd.ini`. Debug builds compile a `dump` / editor binary (`src/editor/`, `dump.cpp`).
+CMake also embeds `the removed tree.ini`. Debug builds compile a `dump` / editor binary (`src/editor/`, `dump.cpp`).
 
-`freesynd-experimental` is a raw Makefile: `sdl-config`, `-llua5.1 -lSDL -lSDL_mixer`.
+`the removed tree-experimental` is a raw Makefile: `sdl-config`, `-llua5.1 -lSDL -lSDL_mixer`.
 
 ---
 
 ## 4. Game data and licensing
 
-### 4.1 Two classes of files
+### 4.1 What this repository stores
 
-**A. FreeSynd’s own data** (can be shipped with a GPL build): `data/lang/*.lng`, `data/ref/weapons.dat` (302 lines, 14 weapons), `data/ref/research.dat` (88 lines), `data/ref/original_data.crc`, `data/cursors/cursors.png`, `data/music/intro.ogg` and `assassinate.ogg`.
-
-**B. Original 1993 Syndicate `DATA` files** (copyrighted; **not** in this repo). INSTALL and the website are explicit: you must own the first Syndicate (not Syndicate Plus, not Syndicate Wars). At first run, FreeSynd CRC32-checks files listed in `original_data.crc`.
-
-Active CRC entries: **382** (plus 2 commented DLLs). Breakdown:
-
-- 60× `GAMExx.DAT` (levels: game01–50 and game90–99)
-- 59× `MAPxx.DAT` (tile maps; numbering has gaps, e.g. no map14)
-- 200× `MISSxx.DAT` (mission text: 50 English + 50 each for French `miss1xx`, Italian `miss2xx`, German `miss3xx`)
-- 63 named assets: tiles (`hblk01.dat`, `col01.dat`), sprites/anims (`hspr-0.dat/.tab`, `hele-0.ani`, `hfra-0.ani`, `hsta-0.ani`, pointers, menu sprites), palettes, fonts, intro/menu FLI (`intro.dat`, `mtitle.dat`, `mmap.dat`, …), sound (`sound-0/1.dat/.tab`, `isnds-*`, `sample.ad/.opl`), music (`intro.xmi`, `syngame.xmi`)
-
-Many of those files are **RNC-1** compressed (signature `0x524E4301` / `"RNC\001"`). `File::loadOriginalFile` unpacks them via `utils/dernc.cpp`. Case-insensitive names (lower then upper).
+This repository stores the code we wrote, the placeholder art, and these notes. It does not store original names, graphics, texts, or values, and it does not list the file names of a classic-data install. Those names, where detection needs them, live only in `Megacorp.Classic`.
 
 ### 4.2 Licence implications (must stay visible)
 
-- **FreeSynd engine:** GNU GPL version 2 (README/COPYING). File headers usually say “version 2 or later”. An Ada rewrite of this code must be GPL-2 (or 2-or-later, to be decided) and cannot relicense the ported logic as proprietary.
-- **libsyndicate:** originally WTFPL (Paul Chavent, 2010); FreeSynd’s README says it was re-licensed GPL-2 for use in the project.
-- **Original Syndicate assets:** copyright Bullfrog / Electronic Arts. They must **never** be bundled, cached on a public server, committed, or loaded, including from a user-supplied folder. Megacorp does not read them.
-- The inventory above is documentation of the imported FreeSynd tree, not a loader specification.
+- **The removed tree engine:** GNU GPL version 2 (README/COPYING). File headers usually say “version 2 or later”. An Ada rewrite of this code must be GPL-2 (or 2-or-later, to be decided) and cannot relicense the ported logic as proprietary.
+- **a format library:** originally WTFPL (its author, 2010); The removed tree's README says it was re-licensed GPL-2 for use in the project.
+- **Original assets:** copyright the original publisher. They must **never** be bundled, cached on a public server, committed, or loaded, including from a user-supplied folder. Megacorp does not read them.
+- The inventory above is documentation of the imported The removed tree, not a loader specification.
 
 ### 4.3 How procedural generation changes the data dependency
 
-**Decision (2026-11-10):** one asset mode. An own placeholder pack (tiles, palettes, ped and vehicle sprites, UI chrome, sound) under a free licence. Enough to play a generated world. There is no user-supplied Syndicate `DATA` mode and no classic `MAPxx` / `GAMExx` / `MISSxx` mode. CRC/RNC loaders for original files are not on the list (old item 5, dropped). Classic original maps are not on the list (old item 29, dropped).
+**Decision (2026-11-10):** one asset mode. An own placeholder pack (tiles, palettes, ped and vehicle sprites, UI chrome, sound) under a free licence. Enough to play a generated world. There is no user-supplied original data mode and no classic map-file mode. CRC/RNC loaders for original files are not on the list (old item 5, dropped). Classic original maps are not on the list (old item 29, dropped).
 
 The loader is an abstract **asset pack** of named blobs. The simulation never opens `MAP01.DAT`.
 
-What still transfers from FreeSynd as *ideas*, rewritten in Ada against placeholder art: pathfinding and walk *rules* (FreeSynd’s column types become a tileset contract we define), ped types and behaviour, action and weapon timing (an own weapon table; FreeSynd’s `weapons.dat` is a reference for ideas, not a file we ship), research tree, session/economy, isometric draw order. What does **not** transfer as content: the hand-authored maps, the scripted missions, the fixed country layout, and every original sprite, tile, palette, and sample.
+What still transfers from The removed tree as *ideas*, rewritten in Ada against placeholder art: pathfinding and walk *rules* (The removed tree's column types become a tileset contract we define), ped types and behaviour, action and weapon timing (an own weapon table; The removed tree's `weapons.dat` is a reference for ideas, not a file we ship), research tree, session/economy, isometric draw order. What does **not** transfer as content: the hand-authored maps, the scripted missions, the fixed country layout, and every original sprite, tile, palette, and sample.
 
 ---
 
 ## 5. Logic vs platform split
 
-FreeSynd already has a `System` singleton (`system.h`) intended as the port seam: `initialize`, `updateScreen`, `pumpEvents`, `delay`, `getTicks`, palette and cursor calls, mouse position. `SystemSDL` implements it with SDL 1.2. The seam is real but leaky: `App::run` calls `SDL_GetTicks` / `SDL_Delay` directly; audio goes through `SDLMixerMusic` / `SDLMixerSound`; `File` uses `fopen` and OS paths.
+The removed tree already has a `System` singleton (`system.h`) intended as the port seam: `initialize`, `updateScreen`, `pumpEvents`, `delay`, `getTicks`, palette and cursor calls, mouse position. `SystemSDL` implements it with SDL 1.2. The seam is real but leaky: `App::run` calls `SDL_GetTicks` / `SDL_Delay` directly; audio goes through `SDLMixerMusic` / `SDLMixerSound`; `File` uses `fopen` and OS paths.
 
 | Keep as portable Ada (simulation + content) | Replace with the browser (or a test host) |
 |---|---|
@@ -690,7 +616,7 @@ FreeSynd already has a `System` singleton (`system.h`) intended as the port seam
 
 Screen constants in `common.h`: menus 320×200, game view 640×400, 8-bit paletted. `GameplayMenu::handleTick` runs object `animate(diff)` when more than 33 ms have accumulated. The app loop aims at a 30 ms frame (`SDL_Delay` if under 30 ms). Time is wall-clock and variable-dt today. The Ada core will use a **fixed tick** (33 ms, or 10 ms with interpolation later) injected by the host so tests and net/wasm play stay deterministic.
 
-`rand()` is used for shot spread, civilian wander, tax/population jitter, and enemy syndicate moves. `freesynd.cpp` seeds with `time(NULL)` / `GetTickCount()`. The Ada core must use an explicit, seeded PRNG; never libc `rand`.
+`rand()` is used for shot spread, civilian wander, tax/population jitter, and enemy the original setting moves. `the removed tree.cpp` seeds with `time(NULL)` / `GetTickCount()`. The Ada core must use an explicit, seeded PRNG; never libc `rand`.
 
 **Save-format bug to not copy:** `App::saveGameToFile` writes major=1, minor=2, but `loadGameFromFile` rejects `minorVersion() > 1`. Campaign saves from this tree cannot be loaded by the same binary. The new format starts clean (see §7.5).
 
@@ -729,9 +655,9 @@ Megacorp.Save             -- versioned seed + snapshot + delta; migration
 Megacorp.API              -- messages to/from the front end
 ```
 
-There is no `Megacorp.Assets.Syndicate`. Original formats are not loaded.
+There is no that asset unit. Original formats are not loaded.
 
-This maps onto FreeSynd roughly as: `Map`/`Mission`/`leveldata` → `Megacorp.Map` + `Mission`; `ped*` + `ia/*` → `Peds`/`Actions`/`Behaviour`; `weapon*`/`shot` → `Weapons`/`Shots`; `vehicle`/`train` → `Vehicles`; `gamesession`/`gamecontroller`/`agent*` → `World`/`Session`/`Agents`; `research*`/`mod*` → `Research`; `system*`/`gfx`/`sound/sdlmixer*` → the browser (plus an optional framebuffer writer in Ada). `dernc` / `ccrc32` / original `file` open are not ported.
+This maps onto The removed tree roughly as: `Map`/`Mission`/`leveldata` → `Megacorp.Map` + `Mission`; `ped*` + `ia/*` → `Peds`/`Actions`/`Behaviour`; `weapon*`/`shot` → `Weapons`/`Shots`; `vehicle`/`train` → `Vehicles`; `gamesession`/`gamecontroller`/`agent*` → `World`/`Session`/`Agents`; `research*`/`mod*` → `Research`; `system*`/`gfx`/`sound/sdlmixer*` → the browser (plus an optional framebuffer writer in Ada). `dernc` / `ccrc32` / original `file` open are not ported.
 
 No Ada tasks or protected objects in the core (WASM runtimes still do not support them). No nested subprograms if the chosen WASM toolchain still forbids them; keep the style flat and portable. Contracts are part of the specs from item 1 (`-gnata`). SPARK is not used.
 
@@ -741,7 +667,7 @@ No Ada tasks or protected objects in the core (WASM runtimes still do not suppor
 
 **Corporations.** A generator parameter, default **4** (accepted range in 0.1.0: 1..16): the player plus AI corps. Each has colour/logo, treasury, research progress, territory set, and relations. AI corps take turns between missions (`GameController::simulate_enemy_moves` is the precedent for the *idea*: seeded territory shifts, not a copy of that routine).
 
-**City / mission map.** A mission is played on one or more **city blocks**: a 3D tile volume (tile x/y/z plus offsets). The block edge is a generator parameter, default **128×128** (each edge accepted in 0.1.0 from 1..1024). Tiles carry a tileset index and walk/shoot/solid flags. Buildings are first-class objects (footprint, height, corp owner, integrity) so destruction can be persisted without storing every tile if the building is intact. Roads, junctions, doors, and statics occupy the grid. The generator fills this structure. Nothing fills it from `MAPxx`/`GAMExx`.
+**City / mission map.** A mission is played on one or more **city blocks**: a 3D tile volume (tile x/y/z plus offsets). The block edge is a generator parameter, default **128×128** (each edge accepted in 0.1.0 from 1..1024). Tiles carry a tileset index and walk/shoot/solid flags. Buildings are first-class objects (footprint, height, corp owner, integrity) so destruction can be persisted without storing every tile if the building is intact. Roads, junctions, doors, and statics occupy the grid. The generator fills this structure. Nothing fills it from an original map file.
 
 **Peds, vehicles, weapons.** The same kinds of instances the reference uses: type (agent, civilian, police, guard, enemy agent), health, inventory, mods, IPA (adrenaline / intelligence / perception), action queue, behaviour components, group/persuasion. Vehicles include drivable cars and trains. Weapons are data-driven from an own table.
 
@@ -751,7 +677,7 @@ No Ada tasks or protected objects in the core (WASM runtimes still do not suppor
 
 ### 6.3 Simulation tick and determinism
 
-- Host calls `Mission.Tick (Dt)` with a **fixed** `Dt` (33 ms to match FreeSynd’s animate threshold, unless tests show a shorter step is needed).
+- Host calls `Mission.Tick (Dt)` with a **fixed** `Dt` (33 ms to match The removed tree's animate threshold, unless tests show a shorter step is needed).
 - The browser accumulates real time and issues zero or more ticks per animation frame (spiral-of-death cap).
 - Tests call `Tick` N times with a recorded input stream.
 - All “random” decisions take the mission or world RNG, not the clock.
@@ -766,19 +692,19 @@ The core does not know about DOM, Canvas, or WebSockets. `Megacorp.API` is a nar
 
 **Core → browser:** `Session_State`, `World_Map_State`, `Load_Progress`, `Frame` (see below), `Audio_Event { sample or track }`, `Mission_Status`, `Save_Completed`, errors.
 
-**Frame payload (recommended):** Ada owns isometric order and animation frames and fills an **8-bit 640×400 framebuffer + 256-colour palette** in linear memory (the existing `Screen` model). JS copies it to an `ImageData` (or upscales with nearest neighbour). This is faithful and cheap in-process. A WebSocket fallback should not stream raw 256 KB × 30 fps; it would send a compressed display list or dirty rectangles instead. HUD can be either drawn into the same buffer (closest to FreeSynd) or overlaid in HTML later.
+**Frame payload (recommended):** Ada owns isometric order and animation frames and fills an **8-bit 640×400 framebuffer + 256-colour palette** in linear memory (the existing `Screen` model). JS copies it to an `ImageData` (or upscales with nearest neighbour). This is faithful and cheap in-process. A WebSocket fallback should not stream raw 256 KB × 30 fps; it would send a compressed display list or dirty rectangles instead. HUD can be either drawn into the same buffer (closest to The removed tree) or overlaid in HTML later.
 
 ### 6.5 Data-file loading
 
 - Virtual FS: named blobs (`"tileset.placeholder"`, and later our own asset names) from memory, OPFS, or a native path.
-- Asset pack init: the placeholder pack. There is no Syndicate `DATA` import and no CRC of original files.
+- Asset pack init: the placeholder pack. There is no original `DATA` import and no CRC of original files.
 - Never assume a real filesystem in the browser.
 
 ### 6.6 Rendering, audio, input on the browser side
 
 - Canvas 2D (or a WebGL nearest-neighbour upscale) for the 640×400 buffer.
-- Input: pointer events mapped into game coordinates (menus 320×200, game 640×400), keyboard for the FreeSynd-like bindings (1–4 agents, F5–F12 inventory, etc.).
-- WebAudio for one-shot samples and music. Own placeholder sounds. No original VOC/XMI and no FreeSynd Ogg tracks.
+- Input: pointer events mapped into game coordinates (menus 320×200, game 640×400), keyboard for the The removed tree-like bindings (1–4 agents, F5–F12 inventory, etc.).
+- WebAudio for one-shot samples and music. Own placeholder sounds. No original VOC/XMI and no The removed tree Ogg tracks.
 
 ---
 
@@ -795,7 +721,7 @@ The core does not know about DOM, Canvas, or WebSockets. `Megacorp.API` is a nar
 
 From `World_Seed`:
 
-1. **World map / regions** — layout, neighbours, biomes/density knobs, initial population and tax, starting owners among the corporations (player starts with a small footprint, as in Syndicate).
+1. **World map / regions** — layout, neighbours, biomes/density knobs, initial population and tax, starting owners among the corporations (player starts with a small footprint, as in original).
 2. **Cities** — size, districts, which blocks exist, corp facilities, transport hooks (roads, optional rail).
 3. **Mission maps (city blocks)** — tile volume: ground, roads, sidewalks, building footprints and heights, doors, signs, interior walkability where needed. This is the hard visual/playable piece; it must obey the tileset’s walk/solid contract so pathfinding and bullets stay honest.
 4. **Population and props** — civilian density, police, guards, enemy agents, vehicles, pickups.
@@ -831,7 +757,7 @@ Neither a pure replay log nor a only-seed save is enough (destruction and corp p
 - **Optional delta log** since the snapshot (commands / mission results) so a crash mid-mission can roll forward. Rotate into a new snapshot at mission end and at explicit save.
 - Mission-in-progress: either “don’t save mid-firefight” (v1) or a full mission snapshot (agents, peds, projectiles) in v2.
 
-Do not rely on FreeSynd `.fsg` compatibility (endian versions 1.0/1.1 and the 1.2 write bug). A new extension (e.g. `.mgc`) is fine.
+Do not rely on The removed tree `.fsg` compatibility (endian versions 1.0/1.1 and the 1.2 write bug). A new extension (e.g. `.mgc`) is fine.
 
 ### 7.5 Where it is stored
 
@@ -839,7 +765,7 @@ Do not rely on FreeSynd `.fsg` compatibility (endian versions 1.0/1.1 and the 1.
 
 - Prefer **OPFS** (Origin Private File System) for binary snapshots (large enough for chunk patches, no third-party server, straightforward versioning of files).
 - **IndexedDB** as fallback where OPFS is missing.
-- The placeholder asset pack also goes in OPFS so a later visit does not re-fetch it. No copyrighted Syndicate data is stored.
+- The placeholder asset pack also goes in OPFS so a later visit does not re-fetch it. No copyrighted original data is stored.
 
 **Native tests / GNAT 12.3:** ordinary files under a user directory.
 
@@ -880,13 +806,13 @@ SPARK is **not** used. Contracts and `-gnata` cover the checks we want now. RNC 
 
 ## 9. Numbered implementation items
 
-Each item is meant to be buildable and testable on its own. “Depends on” lists only earlier items. “Try” is what Robert can run when it lands. Sizes are rough, taken from the corresponding FreeSynd line counts plus new generator/save work. Old items 5 and 29 are gone; the list is 1–28.
+Each item is meant to be buildable and testable on its own. “Depends on” lists only earlier items. “Try” is what Robert can run when it lands. Sizes are rough, taken from the corresponding The removed tree line counts plus new generator/save work. Old items 5 and 29 are gone; the list is 1–28.
 
 ### Phase A — Foundation (native Ada, no browser yet)
 
 1. **Project skeleton.** GPR, `Megacorp.*` package shells, GPL headers, `Host` (log, clock), generator parameters and the play-mode re-roll rule, assertions (`-gnata`, `Pre` / `Post`, `Type_Invariant`), and a small smoke test. Depends on: nothing. Try: `gprbuild` and the smoke test on GNAT 12.3; the executable prints version 0.1.0 and the parameters. Size: small.
 2. **Deterministic RNG with child streams.** Done in 0.2.0. xoshiro256\*\* seeded by SplitMix64; a child stream is a pure mix of the parent seed and a domain key (region, city, block, mission). Depends on: 1. Try: the smoke test checks the reference vectors, repeats a seed, and re-derives one region without moving another. Size: small.
-3. **Core types and an in-memory map grid.** Done in 0.3.0. Terrain, height, walkable and drivable flags, bounds-checked access, and 4- and 8-neighbour lookup. The seeded test layout stands in until the city-block generator. Depends on: 1. Try: the smoke test, `bin/megacorp` for a text sample, and the browser page for seeds 1, 42, and 100. Size: small (FreeSynd `map.cpp`/`map.h` ~465 lines, plus a cleaner model).
+3. **Core types and an in-memory map grid.** Done in 0.3.0. Terrain, height, walkable and drivable flags, bounds-checked access, and 4- and 8-neighbour lookup. The seeded test layout stands in until the city-block generator. Depends on: 1. Try: the smoke test, `bin/megacorp` for a text sample, and the browser page for seeds 1, 42, and 100. Size: small (The removed tree `map.cpp`/`map.h` ~465 lines, plus a cleaner model).
 4. **Virtual FS and asset interface.** Done in 0.4.0. Logical paths, a native disk backend, and an original isometric placeholder atlas. Depends on: 1. Try: the smoke test reads the index through the virtual file system, and the browser page draws seed 42 in isometric view. Size: small.
 
 ### Phase B — Headless simulation
@@ -927,7 +853,7 @@ Each item is meant to be buildable and testable on its own. “Depends on” lis
 26. **Menus and briefing.** Done in 0.26.0. Title, new game (scenario or free play), Continue, settings, and credits. A briefing precedes the mission and a debrief follows it. Pause can resume, save, or quit to the title. Scenario worlds stay locked across a reload. Free play re-rolls only an unvisited region. Depends on: 24, 25. Try: open `web/index.html`, start Harbour, open a briefing, finish or wait out the mission, read the debrief, and quit to the title. Continue restores the save. Size: medium.
 27. **Sound and music.** Done in 0.27.0. Ada emits event codes for gunfire, hits, deaths, sparse footsteps, clicks, win and loss, a police alarm, and border-fight blips. The page synthesizes them, plus a generated loop for the title, the map, and the city. Master, effects, and music volumes persist. Depends on: 22, 26. Try: open `web/index.html`, tap once, start a mission, and hear the placeholders. Hide the tab and the sound stops. Size: small-medium.
 28. **Variety and polish.** Done in 0.28.0. The purse was tuned (opening 2400, upkeep 10, win 1200, purse income ×4). A first visit shows five tips. A corrupt save and a failed module each leave a message instead of a blank page. The city view at 4× stays under a frame on desktop WebKit and on an iPhone 13 profile. Depends on: 23–27. Try: open `web/index.html`, read the tips, play Harbour through a debrief, save, and continue. Size: small.
-29. **Optional Syndicate Plus mode, steps 1–4.** Done in 0.29.0. The public page stays on our own setting. Pick Syndicate zip reads a central directory, Ada classifies the names, and Forget drops the cached Blob. RNC method 1 unpacks synthetic streams and refuses a bad CRC. Depends on: 20, 21. Try: open `web/index.html` and leave the zip alone, then pick a zip of an install you own. Size: medium.
+29. **Optional Classic data mode, steps 1–4.** Done in 0.29.0. The public page stays on our own setting. Load classic data reads a central directory, Ada classifies the names, and Forget drops the cached Blob. RNC method 1 unpacks synthetic streams and refuses a bad CRC. Depends on: 20, 21. Try: open `web/index.html` and leave the zip alone, then pick a zip of an install you own. Size: medium.
 
 ---
 
@@ -935,7 +861,7 @@ Each item is meant to be buildable and testable on its own. “Depends on” lis
 
 Closed on 2026-11-10 (see the changelog):
 
-1. **Base tree.** The agreed design uses `freesynd/branches/rework-actions` as the logic reference. Not overridden.
+1. **Base tree.** The agreed design uses `the removed tree/branches/rework-actions` as the logic reference. Not overridden.
 2. **Front-end route.** Native GNAT 12.3 first, then WebAssembly, WebSocket server as fallback. JavaScript only for canvas, audio, input, and storage.
 3. **Original data.** Not used. No CRC/RNC loaders, no classic maps.
 4. **Art policy.** Own placeholder art.
@@ -956,8 +882,6 @@ Still open:
 ## 11. References
 
 - Repo: https://github.com/RobertBoettcherSF/Megacorp-Simulator
-- FreeSynd project (data warning): https://freesynd.sourceforge.io/dl.php.html
-- libsyndicate (format notes): http://paul.chavent.free.fr/libsyndicate/libsyndicate.html
 - AdaWebPack (WASM RTS + Web bindings): https://github.com/ovenpasta/adawebpack
 - HAC in the browser via GNAT-LLVM (30 June 2026): https://forum.ada-lang.io/t/hac-running-in-the-browser-via-gnat-llvm-webassembly/4536
 - GNAT-LLVM / WASM discussion: https://forum.ada-lang.io/t/gnat-llvm-in-alire-and-improved-wasm-support/4269

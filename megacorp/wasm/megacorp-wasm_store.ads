@@ -106,28 +106,28 @@ package Megacorp.Wasm_Store is
           Convention => C,
           External_Name => "megacorp_sound_size";
 
-   --  Version 0.29. The host writes a path index into this buffer.
+   --  Classic data. The host writes a path index into this buffer.
    --  Names and sizes only. No file bytes cross this way.
-   function Synd_Buffer return System.Address
+   function Classic_Buffer return System.Address
      with Export,
           Convention => C,
-          External_Name => "megacorp_synd_buffer";
+          External_Name => "megacorp_classic_buffer";
 
-   function Synd_Capacity return Interfaces.Unsigned_32
+   function Classic_Capacity return Interfaces.Unsigned_32
      with Export,
           Convention => C,
-          External_Name => "megacorp_synd_capacity";
+          External_Name => "megacorp_classic_capacity";
 
-   function Synd_Commit
+   function Classic_Commit
      (Length : Interfaces.Unsigned_32) return Interfaces.Unsigned_32
      with Export,
           Convention => C,
-          External_Name => "megacorp_synd_commit";
+          External_Name => "megacorp_classic_commit";
 
-   function Synd_Field (Index : Interfaces.Unsigned_32) return Integer
+   function Classic_Field (Index : Interfaces.Unsigned_32) return Integer
      with Export,
           Convention => C,
-          External_Name => "megacorp_synd_field";
+          External_Name => "megacorp_classic_field";
 
    --  Version 0.30. The live world digest, 16 hex digits.
    function World_Digest return System.Address
