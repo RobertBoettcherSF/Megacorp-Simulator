@@ -11,7 +11,9 @@ Versions match the design item. Item 12 was skipped, so there is no
 The page is one view at a time, with an 84px tool column on every
 screen. Sound stays off until it is switched on. F9 writes a
 poncelet-report. Debug trace controls are hidden until Show tools.
-Syndicate Plus steps 5 and 6 are not in this version.
+Syndicate Plus steps 5 and 6 are not in this version. The
+player-facing pages and the F9 report do not name the
+copyright holder. That name stays in LICENSE.
 
 ## 0.29.0 — optional Syndicate zip, steps 1–4
 

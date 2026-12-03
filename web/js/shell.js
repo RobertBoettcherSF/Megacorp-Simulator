@@ -11,16 +11,28 @@ const hostEvents = [];
 let eventsDropped = 0;
 let uiLang = "en-GB";
 
+function redact(value) {
+  return String(value)
+    .replace(/Robert\s+Boettcher/gi, "")
+    .replace(/RobertBoettcherSF/gi, "owner")
+    .replace(/Boettcher/gi, "")
+    .replace(/Boetcher/gi, "");
+}
+
 function hlog(kind, msg) {
   hostLog.push({
     t: Math.round(performance.now() - T0),
     kind,
-    msg: String(msg).slice(0, 300)
+    msg: redact(msg).slice(0, 300)
   });
   if (hostLog.length > 2000) {
     hostLog.splice(0, hostLog.length - 2000);
   }
-  hostEvents.push({ t: Math.round(performance.now() - T0), kind, msg: String(msg).slice(0, 180) });
+  hostEvents.push({
+    t: Math.round(performance.now() - T0),
+    kind,
+    msg: redact(msg).slice(0, 180)
+  });
   if (hostEvents.length > 200) {
     hostEvents.shift();
     eventsDropped += 1;
@@ -30,14 +42,14 @@ function hlog(kind, msg) {
 window.addEventListener("error", (event) => {
   errors.push({
     kind: "js",
-    file: event.filename || "",
+    file: redact(event.filename || ""),
     line: event.lineno || 0,
-    detail: String(event.message || "")
+    detail: redact(event.message || "")
   });
   hlog("error", event.message || "");
 });
 window.addEventListener("unhandledrejection", (event) => {
-  errors.push({ kind: "promise", file: "", line: 0, detail: String(event.reason) });
+  errors.push({ kind: "promise", file: "", line: 0, detail: redact(event.reason) });
   hlog("error", event.reason);
 });
 hlog("open", location.href);
@@ -206,8 +218,8 @@ function buildReport(expected, reason) {
       ? window.wasmExports.megacorp_act_dropped() : 0),
     errors: errors.slice(-50),
     environment: {
-      user_agent: navigator.userAgent,
-      url: location.href,
+      user_agent: redact(navigator.userAgent),
+      url: redact(location.href),
       viewport: innerWidth + "x" + innerHeight,
       language: navigator.language,
       ui_language: uiLang,
@@ -228,7 +240,7 @@ function buildReport(expected, reason) {
       mission: city && city.mission ? {
         mode: city.mission.mode,
         region: city.mission.region,
-        text: city.mission.text || ""
+        text: redact(city.mission.text || "")
       } : null,
       settings: menu ? {
         speed: menu.speed,
@@ -239,7 +251,7 @@ function buildReport(expected, reason) {
       log: newsLines(),
       syndicate: synd ? {
         verdict: synd.dataset.verdict || "",
-        label: synd.textContent || ""
+        label: redact(synd.textContent || "")
       } : { verdict: "", label: "" },
       host_log: hostLog.slice(-400)
     }
