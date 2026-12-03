@@ -41,7 +41,7 @@ project Megacorp_Lib is
       "Megacorp.Menu",
       "Megacorp.Sound",
       "Megacorp.RNC",
-      "Megacorp.Syndicate",
+      "Megacorp.Classic",
       "Megacorp.Save",
       "Megacorp.Save.Log",
       "Megacorp.Save.Migrate",

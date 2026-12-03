@@ -1,22 +1,18 @@
 --  SPDX-License-Identifier: MIT
 --  Copyright (c) 2026 Robert Boettcher
 
-package body Megacorp.Syndicate is
+package body Megacorp.Classic is
    use type Interfaces.Unsigned_32;
 
-   --  Names from a real Syndicate Plus tree (2 Dec 2026).
-   --  Structure only. No original bytes.
-   --  Syndicat/ holds SYND.EXE, DOS4GW.EXE, INSTALLA.EXE.
-   --  DATA/ is the small shell set (font, language, title).
-   --  SYNDICAT/DATA/ is the base game.
-   --  DATADISK/DATA/ is American Revolt.
-   --  SB16/ repeats those trees for Sound Blaster 16 and is ignored.
-   --  SYND/SAVE and SYND/SAVE2 are save folders. DOCS/ is documents.
+   --  Folder and file names used by classic data.
+   --  Structure only. No original bytes. The small shell
+   --  directory is not the base set. A repeated sound-card
+   --  tree is ignored. Save folders are not a verdict.
    Name_W : constant := 16;
    Max_Part : constant := 12;
 
    type Role is
-     (Part_Syndicat, Part_Datadisk, Part_Data, Part_Sb16,
+     (Part_Root, Part_Datadisk, Part_Data, Part_Sb16,
       Part_Save, Part_Save2,
       Root_Exe, Shell_File, Bare_File, Pref_Hspr,
       Pref_Miss, Pref_Game, Pref_Map, Suff_Ani);
@@ -43,7 +39,7 @@ package body Megacorp.Syndicate is
    end Row;
 
    Markers : constant array (Positive range <>) of Marker :=
-     (Row (Part_Syndicat, "syndicat"),
+     (Row (Part_Root, "syndicat"),
       Row (Part_Datadisk, "datadisk"),
       Row (Part_Data, "data"),
       Row (Part_Sb16, "sb16"),
@@ -251,13 +247,12 @@ package body Megacorp.Syndicate is
          end if;
       end loop;
       for I in 1 .. N - 1 loop
-         if Same (Part (I), Part_Syndicat)
+         if Same (Part (I), Part_Root)
            and then Same (Part (I + 1), Part_Data)
          then
-            --  Syndicat/DATA is the small shell set. SYNDICAT/DATA
-            --  is the base game: either nested under that wrapper
-            --  (two syndicat components) or holding a non-shell file.
-            if I > 1 and then Same (Part (I - 1), Part_Syndicat) then
+            --  The outer directory with this name is the shell.
+            --  A second one in front, or a non-shell file, is the base.
+            if I > 1 and then Same (Part (I - 1), Part_Root) then
                Item.Has_Base := True;
             elsif I + 2 = N
               and then not Exact
@@ -271,7 +266,7 @@ package body Megacorp.Syndicate is
          if Same (Part (I), Part_Datadisk)
            and then Same (Part (I + 1), Part_Data)
          then
-            Item.Has_Revolt := True;
+            Item.Has_Extra := True;
          end if;
       end loop;
       if N = 0 then
@@ -287,7 +282,7 @@ package body Megacorp.Syndicate is
       if N >= 2
         and then Same (Part (N - 1), Part_Data)
         and then (N = 2
-          or else (not Same (Part (N - 2), Part_Syndicat)
+          or else (not Same (Part (N - 2), Part_Root)
             and then not Same (Part (N - 2), Part_Datadisk)))
         and then Bare_Base (File_Name.Text (1 .. File_Name.Len))
       then
@@ -312,14 +307,14 @@ package body Megacorp.Syndicate is
 
    function Decide (Item : Report) return Verdict is
    begin
-      if Item.Has_Base and then Item.Has_Revolt then
-         return Plus;
+      if Item.Has_Base and then Item.Has_Extra then
+         return Full_Set;
       elsif Item.Has_Base then
-         return Base_1993;
-      elsif Item.Has_Revolt then
-         return Revolt;
+         return Base_Only;
+      elsif Item.Has_Extra then
+         return Extra;
       else
-         return Not_Syndicate;
+         return Not_Recognised;
       end if;
    end Decide;
 
@@ -378,4 +373,116 @@ package body Megacorp.Syndicate is
       Item.Kind := Decide (Item);
       return Item;
    end Classify;
-end Megacorp.Syndicate;
+
+   function Piece_Of (Kind : Role) return String;
+   function Piece_Of (Kind : Role) return String is
+   begin
+      for M of Markers loop
+         if M.Kind = Kind then
+            return M.Name (1 .. M.Len);
+         end if;
+      end loop;
+      return "";
+   end Piece_Of;
+
+   function Bare_Name return String;
+   function Bare_Name return String is
+   begin
+      for M of Markers loop
+         if M.Kind = Bare_File then
+            return M.Name (1 .. M.Len);
+         end if;
+      end loop;
+      return "";
+   end Bare_Name;
+
+   function Judge (Paths : String) return Verdict;
+   function Judge (Paths : String) return Verdict is
+      Buf : Bytes (1 .. 2048) := (others => 0);
+      Used : Natural := 3;
+      Count : Natural := 0;
+      Start : Positive := Paths'First;
+   begin
+      for I in Paths'Range loop
+         if Paths (I) = '|' or else I = Paths'Last then
+            declare
+               Stop : constant Natural :=
+                 (if Paths (I) = '|' then I - 1 else I);
+               Name : constant String := Paths (Start .. Stop);
+            begin
+               if Name'Length > 0 then
+                  Buf (Used) := Byte (Name'Length);
+                  Used := Used + 1;
+                  for J in Name'Range loop
+                     Buf (Used) := Byte (Character'Pos (Name (J)));
+                     Used := Used + 1;
+                  end loop;
+                  Buf (Used) := 4;
+                  Buf (Used + 1) := 0;
+                  Buf (Used + 2) := 0;
+                  Buf (Used + 3) := 0;
+                  Used := Used + 4;
+                  Count := Count + 1;
+               end if;
+            end;
+            Start := I + 1;
+         end if;
+      end loop;
+      Buf (1) := Byte (Count mod 256);
+      Buf (2) := Byte (Count / 256);
+      return Classify (Buf (1 .. Used - 1)).Kind;
+   end Judge;
+
+   function Self_Check return Natural is
+      Root : constant String := Piece_Of (Part_Root);
+      Data : constant String := Piece_Of (Part_Data);
+      Disk : constant String := Piece_Of (Part_Datadisk);
+      Card : constant String := Piece_Of (Part_Sb16);
+      Exe : constant String := Piece_Of (Root_Exe);
+      Shell : constant String := "font.dat";
+      Bare : constant String := Bare_Name;
+      Sprite : constant String := Piece_Of (Pref_Hspr) & "-0-d.dat";
+   begin
+      if Judge (Root & "/" & Exe & "|"
+        & Root & "/" & Data & "/" & Shell & "|"
+        & Root & "/" & Root & "/" & Data & "/map01.dat|"
+        & Root & "/" & Disk & "/" & Data & "/miss01.dat|"
+        & Root & "/" & Card & "/" & Root & "/" & Data & "/" & Bare & "|"
+        & Root & "/" & Card & "/" & Disk & "/" & Data & "/miss01.dat")
+        /= Full_Set
+      then
+         return 1;
+      end if;
+      if Judge (Root & "/" & Data & "/" & Shell & "|"
+        & Root & "/" & Card & "/" & Disk & "/" & Data & "/miss01.dat")
+        /= Not_Recognised
+      then
+         return 2;
+      end if;
+      if Judge (Root & "/" & Data & "/map01.dat") /= Base_Only then
+         return 3;
+      end if;
+      if Judge (Data & "/" & Bare) /= Base_Only then
+         return 4;
+      end if;
+      if Judge (Data & "/" & Sprite) /= Base_Only then
+         return 5;
+      end if;
+      if Judge (Data & "/" & Shell) /= Not_Recognised then
+         return 6;
+      end if;
+      if Judge (Disk & "/" & Data & "/" & Bare) /= Extra then
+         return 7;
+      end if;
+      if Judge ("extra/" & Root & "/" & Data & "/a.dat|"
+        & "extra/" & Disk & "/" & Data & "/b.dat") /= Full_Set
+      then
+         return 8;
+      end if;
+      if Judge ("readme.txt") /= Not_Recognised then
+         return 9;
+      end if;
+      return 0;
+   end Self_Check;
+
+end Megacorp.Classic;

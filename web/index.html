@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Megacorp Simulator 0.30.0</title>
+  <title>Megacorp Simulator 0.31.0</title>
   <style>
     :root {
       color-scheme: dark;
@@ -131,14 +131,14 @@
     }
     #menu[hidden] { display: none; }
     #menu h2 { margin: 0 0 0.6rem; }
-    #menu button, #synd-pick {
+    #menu button, #classic-pick {
       display: block;
       width: min(100%, 28rem);
       min-height: 44px;
       margin: 0.35rem 0;
       text-align: left;
     }
-    #synd-pick {
+    #classic-pick {
       font: inherit;
       color: var(--ink);
       background: #102018;
@@ -147,14 +147,15 @@
       padding: 0.4rem 0.75rem;
       cursor: pointer;
     }
-    #synd-file {
+    #classic-file {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip: rect(0 0 0 0);
     }
-    #synd[hidden] { display: none; }
+    #classic[hidden],
+    #classic-forget[hidden] { display: none; }
     #menu .picked { outline: 2px solid #f2d36b; }
     #loading, #hints {
       position: fixed;
@@ -233,7 +234,7 @@
     <button id="soundBtn" type="button" data-i18n="sound" aria-pressed="false">Sound: off</button>
     <button id="debugBtn" type="button" data-i18n="debug">Debug</button>
     <span class="flags" id="flags"></span>
-    <span id="stamp">v0.30.0 b20261203-1036 5673e58</span>
+    <span id="stamp">v0.31.0 b20261203-1131 3a961d1</span>
   </nav>
   <div id="wrap">
     <div id="loading" role="status">Loading the simulation…</div>
@@ -245,7 +246,7 @@
     </div>
     <header>
       <h1>Megacorp Simulator</h1>
-      <p class="meta">version <span id="version">0.30.0</span>
+      <p class="meta">version <span id="version">0.31.0</span>
         · <span id="engine">engine: trace</span>
         · seed <span id="seed-label">…</span></p>
     </header>
@@ -288,12 +289,12 @@
     <div id="menu" class="full">
       <h2 id="menu-title">Megacorp</h2>
       <div id="menu-body"></div>
-      <div id="synd">
-        <label id="synd-pick">Pick Syndicate zip…
-          <input id="synd-file" type="file" accept=".zip" title="Pick Syndicate zip…">
+      <div id="classic">
+        <label id="classic-pick"><span data-i18n="classic_load">Load classic data…</span>
+          <input id="classic-file" type="file" accept=".zip" title="Load classic data…">
         </label>
-        <button id="synd-forget" type="button" hidden title="Forget Syndicate zip">Forget Syndicate zip</button>
-        <p id="synd-status" data-verdict=""></p>
+        <button id="classic-forget" type="button" hidden data-i18n="classic_forget" title="Forget classic data">Forget classic data</button>
+        <p id="classic-status" data-verdict=""></p>
       </div>
     </div>
   </div>
@@ -342,12 +343,12 @@
       <p class="note">These controls replay exported traces. They are not part of a game.</p>
     </div>
   </dialog>
-  <script src="js/shell.js?v=030b"></script>
-  <script src="js/store.js?v=030"></script>
-  <script src="js/sound.js?v=030"></script>
-  <script src="js/play.js?v=030"></script>
-  <script src="js/inflate.js?v=030"></script>
-  <script src="js/zip.js?v=030"></script>
-  <script src="js/map.js?v=030"></script>
+  <script src="js/shell.js?v=031"></script>
+  <script src="js/store.js?v=031"></script>
+  <script src="js/sound.js?v=031"></script>
+  <script src="js/play.js?v=031"></script>
+  <script src="js/inflate.js?v=031"></script>
+  <script src="js/zip.js?v=031"></script>
+  <script src="js/map.js?v=031"></script>
 </body>
 </html>

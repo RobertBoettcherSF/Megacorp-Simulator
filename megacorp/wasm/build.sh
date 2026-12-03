@@ -74,7 +74,7 @@ set -- -c -mtriple=wasm32-unknown-unknown -gnat2012 -gnata \
 "$gcc" "$@" "$root/src/megacorp-session.adb"
 "$gcc" "$@" "$root/src/megacorp-menu.adb"
 "$gcc" "$@" "$root/src/megacorp-rnc.adb"
-"$gcc" "$@" "$root/src/megacorp-syndicate.adb"
+"$gcc" "$@" "$root/src/megacorp-classic.adb"
 "$gcc" "$@" "$root/src/megacorp-save-migrate.adb"
 "$gcc" "$@" "$root/src/megacorp-save-log.adb"
 "$gcc" "$@" "$root/src/megacorp-api.adb"
@@ -97,8 +97,8 @@ wasm-ld --no-entry --export-memory --allow-undefined \
    --export=megacorp_office --export=megacorp_office_size \
    --export=megacorp_menu --export=megacorp_menu_size \
    --export=megacorp_sound --export=megacorp_sound_size \
-   --export=megacorp_synd_buffer --export=megacorp_synd_capacity \
-   --export=megacorp_synd_commit --export=megacorp_synd_field \
+   --export=megacorp_classic_buffer --export=megacorp_classic_capacity \
+   --export=megacorp_classic_commit --export=megacorp_classic_field \
    --export=megacorp_digest --export=megacorp_digest_size \
    --export=megacorp_act_count --export=megacorp_act_dropped \
    --export=megacorp_act_field \
@@ -114,7 +114,7 @@ wasm-ld --no-entry --export-memory --allow-undefined \
    megacorp-mission.o megacorp-mission-gen.o megacorp-play.o \
    megacorp-agents.o megacorp-research.o megacorp-session.o \
    megacorp-menu.o megacorp-sound.o \
-   megacorp-rnc.o megacorp-syndicate.o \
+   megacorp-rnc.o megacorp-classic.o \
    megacorp-data-virtual_fs.o megacorp-data-virtual_fs-browser.o \
    megacorp-assets-import.o \
    megacorp-save.o megacorp-save-migrate.o megacorp-save-log.o \

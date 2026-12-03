@@ -6,23 +6,35 @@
 Versions match the design item. Item 12 was skipped, so there is no
 0.12.0. The reasoning for each call is in `docs/DESIGN.md`.
 
+## 0.31.0 — classic data
+
+The optional zip is called classic data. The controls are Load
+classic data and Forget classic data. A recognised full set says
+classic data was found. The page still runs with no zip. Names
+used only to recognise a zip stay in one Ada package. These notes
+no longer name an earlier import or a previous repository.
+
+Robert 2026-12-03: an optional mode using the player's own original
+data zip is fine. Goal: with the zip the game plays similar to the
+classic; the game must also be fully playable without it. The repo
+ships no original names, graphics, texts or values.
+
 ## 0.30.0 — playable shell
 
 The page is one view at a time, with an 84px tool column on every
 screen. Sound stays off until it is switched on. F9 writes a
 poncelet-report. Debug trace controls are hidden until Show tools.
-Syndicate Plus steps 5 and 6 are not in this version. The
+Reading bytes out of the optional zip is not in this version. The
 player-facing pages and the F9 report do not name the
 copyright holder. That name stays in LICENSE.
 
-## 0.29.0 — optional Syndicate zip, steps 1–4
+## 0.29.0 — optional classic-data zip, steps 1–4
 
-The public page still starts with no original files. Pick Syndicate
-zip reads only the central directory, Ada reports Syndicate Plus,
-1993 only, American Revolt, or not a Syndicate zip, and the Blob
-stays in IndexedDB until Forget. RNC method 1 unpacks synthetic
-streams. The old FreeSynd inventory is marked as history and is not
-a format source.
+The public page still starts with no original files. Load classic
+data reads only the central directory. Ada reports a full set, base
+data, extra data, or an unrecognised zip, and the Blob stays in
+IndexedDB until Forget. RNC method 1 unpacks synthetic streams.
+The old inventory is history and is not a format source.
 
 ## 0.28.0 — polish
 
