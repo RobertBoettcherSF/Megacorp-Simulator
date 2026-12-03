@@ -2,6 +2,10 @@
 
 ## Changelog
 
+### 2026-12-03 — version 0.30.0, playable shell
+
+The page is a game shell. A fixed 84px tool column stays on the left of every screen: sound (off until asked), Debug, language flags, and the build stamp. One Ada screen owns the main view. The world map and the city are never on screen together. Trace controls, the day slider, and the tileset import live in a debug drawer inside the F9 report. F9 pauses and writes a poncelet-report. Syndicate Plus steps 5 and 6 wait. The public page still starts with no zip.
+
 ### 2026-12-02 — version 0.29.0, Syndicate Plus mode, steps 1–4
 
 Robert lifted the 2026-11-10 ban on original Syndicate data for owner-supplied files only. The public page still starts on our own setting, with no files. A title-screen control reads a zip the owner picks. Ada names the install from the path index. An RNC method-1 unpacker is in the core, tested on synthetic streams. The repository still contains none of the original bytes.
@@ -525,7 +529,7 @@ Verdicts: base and `DATADISK/DATA` is "Syndicate Plus found". Base without that 
 
 Items below are renumbered **1–28** after those two drops. "Own IP" here is the setting and the art (old question 7), not a choice of software licence. The licence tag (old question 12) is still open; the 0.1.0 skeleton uses GPL-2-or-later headers, matching FreeSynd's file headers and item 1, until that choice is closed.
 
-**Status:** agreed design, updated 2 December 2026. Items 1–11 and 13–28 (through version 0.28.0) are implemented under `megacorp/`. Version 0.29.0 adds the optional owner-supplied zip (steps 1–4). Item 12 is skipped, so there is no 0.12.0. The browser check page is `web/`. The code we wrote is MIT. The WebAssembly runtime linked into `web/megacorp.wasm` is GPL-3.0 with the GCC Runtime Library Exception 3.1. Why that does not make this project GPL is logged under "Runtime licence" above and in the root `NOTICE` file. Open questions for the morning are at the end of this document.  
+**Status:** agreed design, updated 3 December 2026. Items 1–11 and 13–28 are implemented. Version 0.29.0 adds the optional zip (steps 1–4). Version 0.30.0 is the playable shell. Syndicate Plus steps 5 and 6 are paused. Item 12 is skipped, so there is no 0.12.0. The browser check page is `web/`. The code we wrote is MIT. The WebAssembly runtime linked into `web/megacorp.wasm` is GPL-3.0 with the GCC Runtime Library Exception 3.1. Why that does not make this project GPL is logged under "Runtime licence" above and in the root `NOTICE` file. Open questions for the morning are at the end of this document.  
 **Date:** 10 November 2026, Europe/Berlin  
 **Source repo:** https://github.com/RobertBoettcherSF/Megacorp-Simulator (branch `master`)  
 **Last upstream FreeSynd work:** 19 February 2015, 07:44 Europe/Berlin (`Rework action for police : finished.`, author benblan)  

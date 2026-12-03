@@ -521,9 +521,9 @@ package body Tile_Art is
       Ada.Text_IO.Put_Line
         (File, "They are part of Megacorp Simulator and are covered by the");
       Ada.Text_IO.Put_Line
-        (File, "MIT licence. Copyright (c) 2026 Robert Boettcher. See");
+        (File, "MIT licence. The copyright notice is in LICENSE");
       Ada.Text_IO.Put_Line
-        (File, "LICENSE at the repository root.");
+        (File, "at the repository root.");
       Ada.Text_IO.Close (File);
    end Write_Licence;
 

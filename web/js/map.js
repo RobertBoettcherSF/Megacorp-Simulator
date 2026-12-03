@@ -1083,8 +1083,20 @@ function paintMenu() {
   if (!menu || !root || !body || !title) {
     return;
   }
-  const overlay = menu.screen !== 4 && menu.screen !== 6;
-  root.hidden = !overlay;
+  const playing = menu.screen === 4 || menu.screen === 6;
+  root.hidden = playing;
+  root.classList.toggle("overlay", menu.screen === 5 || menu.screen === 7 || menu.screen === 8);
+  root.classList.toggle("full", menu.screen <= 3);
+  if (menu.screen === 6) {
+    showWorld = false;
+  } else if (menu.screen === 4 || menu.screen === 5 || menu.screen === 7) {
+    showWorld = true;
+  } else if (menu.screen <= 3) {
+    showWorld = false;
+  }
+  if (window.applyShell) {
+    window.applyShell(menu.screen);
+  }
   const reroll = document.getElementById("reroll");
   if (reroll) {
     reroll.hidden = !(menu.screen === 4 && menu.mode === 1 && !menu.locked);
@@ -1812,7 +1824,7 @@ async function main() {
   }
   await loadFile(index.maps[select.selectedIndex].file);
   try {
-    const response = await fetch("megacorp.wasm?v=029c");
+    const response = await fetch("megacorp.wasm?v=030");
     if (!response.ok) {
       throw new Error(String(response.status));
     }

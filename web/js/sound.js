@@ -217,7 +217,7 @@ const MegacorpSound = (() => {
     tables = data;
     data.events.forEach((code) => {
       const voice = data.voices[code - 1];
-      if (voice) {
+      if (voice && !window.__soundUserOff && !window.__soundMuted) {
         playVoice(voice);
         window.__soundEvents += 1;
       }
@@ -229,16 +229,20 @@ const MegacorpSound = (() => {
 
   window.addEventListener("pointerdown", unlock);
   window.addEventListener("keydown", unlock);
-  document.addEventListener("visibilitychange", () => {
-    window.__soundMuted = document.hidden;
+  function applyMute() {
+    const off = !!window.__soundUserOff || document.hidden;
+    window.__soundMuted = off;
     if (master && ctx) {
-      master.gain.setValueAtTime(document.hidden ? 0 : 1, ctx.currentTime);
+      master.gain.setValueAtTime(off ? 0 : 1, ctx.currentTime);
     }
-  });
+  }
+
+  document.addEventListener("visibilitychange", applyMute);
 
   const api = {
     unlock,
     pump,
+    applyMute,
     context() {
       return ctx;
     }

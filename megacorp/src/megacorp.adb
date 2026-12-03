@@ -9,6 +9,6 @@ package body Megacorp is
 
    function Version return String is
    begin
-      return "0.29.0";
+      return "0.30.0";
    end Version;
 end Megacorp;

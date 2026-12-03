@@ -61,9 +61,9 @@ procedure Megacorp_Smoke is
    Later    : Megacorp.Host.Milliseconds;
 begin
    Smoke_Check.Expect
-     (Megacorp.Version = "0.29.0"
+     (Megacorp.Version = "0.30.0"
       and then Megacorp.Name = "Megacorp Simulator",
-      "version 0.29.0");
+      "version 0.30.0");
    Smoke_Check.Expect
      (not Megacorp.Save.Looks_Saved ("NOT-A-SAVE")
       and then Megacorp.Save.Looks_Saved

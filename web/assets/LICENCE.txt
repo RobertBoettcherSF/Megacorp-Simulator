@@ -5,5 +5,5 @@ tools/gen_tileset (Ada). They are not from any other game,
 and they contain no copied game art.
 
 They are part of Megacorp Simulator and are covered by the
-MIT licence. Copyright (c) 2026 Robert Boettcher. See
-LICENSE at the repository root.
+MIT licence. The copyright notice is in LICENSE at the
+repository root.

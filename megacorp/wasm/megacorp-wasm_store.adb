@@ -59,6 +59,16 @@ package body Megacorp.Wasm_Store is
    Synd_Buf : array (0 .. Synd_Cap - 1) of Interfaces.Unsigned_8
      := (others => 0);
    Synd_Report : Syndicate.Report;
+   Act_Max : constant := 64;
+   type Act_Rec is record
+      Day, Code, A, B, C : Integer := 0;
+   end record;
+   Acts : array (1 .. Act_Max) of Act_Rec :=
+     (others => (0, 0, 0, 0, 0));
+   Act_N : Natural := 0;
+   Act_Drop : Natural := 0;
+   Digest_Buf : array (0 .. 15) of Octet :=
+     (others => Octet (Character'Pos ('0')));
 
    procedure Fresh
      (Seed : Interfaces.Unsigned_32;
@@ -76,6 +86,8 @@ package body Megacorp.Wasm_Store is
    function Roster_Alive return Natural;
    procedure Note (Ev : Save.Log.Event);
    procedure Refresh;
+   procedure Remember (Code, A, B, C : Integer);
+   procedure Publish_Digest;
    procedure Put_B (Value : Natural);
    procedure Put_I16 (Value : Integer);
    procedure Put_Name (Item : String);
@@ -369,7 +381,39 @@ package body Megacorp.Wasm_Store is
       Put_M_Text
         ("Library Exception 3.1, so this project stays MIT.", 72);
       Put_M (Card.Trouble);
+      Publish_Digest;
    end Write_Menu;
+
+   procedure Remember (Code, A, B, C : Integer) is
+      Day : Integer := 0;
+   begin
+      if World_Ready then
+         Day := Snap.Day;
+      end if;
+      if Act_N = Act_Max then
+         for I in 1 .. Act_Max - 1 loop
+            Acts (I) := Acts (I + 1);
+         end loop;
+         Act_N := Act_Max - 1;
+         Act_Drop := Act_Drop + 1;
+      end if;
+      Act_N := Act_N + 1;
+      Acts (Act_N) := (Day, Code, A, B, C);
+   end Remember;
+
+   procedure Publish_Digest is
+      Glyphs : constant String := "0123456789abcdef";
+      Word : RNG.Word := 0;
+   begin
+      if World_Ready then
+         Word := API.Fingerprint (Globe, Snap.Day);
+      end if;
+      for I in reverse 0 .. 15 loop
+         Digest_Buf (I) := Octet
+           (Character'Pos (Glyphs (Natural (Word mod 16) + 1)));
+         Word := Word / 16;
+      end loop;
+   end Publish_Digest;
 
    procedure Put_S (Value : Natural) is
    begin
@@ -866,6 +910,7 @@ package body Megacorp.Wasm_Store is
          end loop;
       end loop;
       API.Install (Globe, Snap.Day);
+      Publish_Digest;
       Write_Sound;
    end Advance;
 
@@ -934,6 +979,7 @@ package body Megacorp.Wasm_Store is
       Lo : Integer;
       Hi : Integer;
    begin
+      Remember (Code, A, B, C);
       if Code = 12 then
          if A >= 0
            and then A <= Menu.Action'Pos (Menu.Action'Last)
@@ -1109,4 +1155,50 @@ package body Megacorp.Wasm_Store is
             return 0;
       end case;
    end Synd_Field;
+
+   function World_Digest return System.Address is
+   begin
+      return Digest_Buf'Address;
+   end World_Digest;
+
+   function World_Digest_Size return Interfaces.Unsigned_32 is
+   begin
+      return 16;
+   end World_Digest_Size;
+
+   function Act_Count return Interfaces.Unsigned_32 is
+   begin
+      return Interfaces.Unsigned_32 (Act_N);
+   end Act_Count;
+
+   function Act_Dropped return Interfaces.Unsigned_32 is
+   begin
+      return Interfaces.Unsigned_32 (Act_Drop);
+   end Act_Dropped;
+
+   function Act_Field
+     (Index : Interfaces.Unsigned_32;
+      Field : Interfaces.Unsigned_32) return Integer is
+      use type Interfaces.Unsigned_32;
+      Slot : Natural;
+   begin
+      if Index >= Interfaces.Unsigned_32 (Act_N) then
+         return 0;
+      end if;
+      Slot := Natural (Index) + 1;
+      case Field is
+         when 0 =>
+            return Acts (Slot).Day;
+         when 1 =>
+            return Acts (Slot).Code;
+         when 2 =>
+            return Acts (Slot).A;
+         when 3 =>
+            return Acts (Slot).B;
+         when 4 =>
+            return Acts (Slot).C;
+         when others =>
+            return 0;
+      end case;
+   end Act_Field;
 end Megacorp.Wasm_Store;

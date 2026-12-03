@@ -128,4 +128,32 @@ package Megacorp.Wasm_Store is
      with Export,
           Convention => C,
           External_Name => "megacorp_synd_field";
+
+   --  Version 0.30. The live world digest, 16 hex digits.
+   function World_Digest return System.Address
+     with Export,
+          Convention => C,
+          External_Name => "megacorp_digest";
+
+   function World_Digest_Size return Interfaces.Unsigned_32
+     with Export,
+          Convention => C,
+          External_Name => "megacorp_digest_size";
+
+   function Act_Count return Interfaces.Unsigned_32
+     with Export,
+          Convention => C,
+          External_Name => "megacorp_act_count";
+
+   function Act_Dropped return Interfaces.Unsigned_32
+     with Export,
+          Convention => C,
+          External_Name => "megacorp_act_dropped";
+
+   function Act_Field
+     (Index : Interfaces.Unsigned_32;
+      Field : Interfaces.Unsigned_32) return Integer
+     with Export,
+          Convention => C,
+          External_Name => "megacorp_act_field";
 end Megacorp.Wasm_Store;

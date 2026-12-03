@@ -1,7 +1,7 @@
-# Megacorp Simulator 0.29.0
+# Megacorp Simulator 0.30.0
 
-Headless Ada core for Megacorp Simulator. Version 0.29.0 adds an
-optional owner-supplied zip and an RNC method-1 unpacker.
+Headless Ada core for Megacorp Simulator. Version 0.30.0 is the
+playable page shell. The optional zip from 0.29.0 stays.
 Item 12, the C++ comparison, stays skipped, so there is no 0.12.0.
 Version 0.6.1 keeps the browser
 page working when
